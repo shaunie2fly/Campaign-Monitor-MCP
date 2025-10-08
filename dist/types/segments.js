@@ -1,0 +1,80 @@
+/**
+ * Zod validation schemas for segment operations
+ * Campaign Monitor MCP segment domain schemas
+ */
+import { z } from 'zod';
+/**
+ * Segment structure
+ */
+export const SegmentSchema = z.object({
+    SegmentID: z.string(),
+    Name: z.string(),
+    ActiveSubscribers: z.number(),
+    ListID: z.string(),
+});
+/**
+ * Segment rules schema
+ */
+export const SegmentRuleSchema = z.object({
+    Subject: z.string(),
+    Clauses: z.array(z.object({
+        Subject: z.string(),
+        Operator: z.enum(['EQUALS', 'NOT_EQUALS', 'CONTAINS', 'NOT_CONTAINS', 'STARTS_WITH', 'ENDS_WITH', 'IN', 'NOT_IN', 'GREATER_THAN', 'LESS_THAN', 'GREATER_THAN_OR_EQUAL', 'LESS_THAN_OR_EQUAL', 'IS_NULL', 'IS_NOT_NULL']),
+        Value: z.string(),
+        DateValue: z.string().optional(),
+    })),
+});
+/**
+ * Segment creation input schema
+ */
+export const CreateSegmentInputSchema = z.object({
+    listId: z.string().min(1, 'List ID is required'),
+    name: z.string().min(1, 'Segment name is required').max(100),
+    rules: z.array(SegmentRuleSchema).min(1, 'At least one rule is required'),
+});
+/**
+ * Segment creation output schema
+ */
+export const CreateSegmentOutputSchema = z.object({
+    segmentId: z.string(),
+});
+/**
+ * Update segment input schema
+ */
+export const UpdateSegmentInputSchema = z.object({
+    segmentId: z.string().min(1, 'Segment ID is required'),
+    name: z.string().min(1, 'Segment name is required').max(100),
+    rules: z.array(SegmentRuleSchema).min(1, 'At least one rule is required'),
+});
+/**
+ * Update segment output schema
+ */
+export const UpdateSegmentOutputSchema = z.object({
+    segmentId: z.string(),
+});
+/**
+ * Segment details output schema
+ */
+export const SegmentDetailsOutputSchema = SegmentSchema.extend({
+    Rules: z.array(SegmentRuleSchema),
+    CreatedDate: z.string(),
+    ModifiedDate: z.string(),
+});
+/**
+ * Segment activity input schema
+ */
+export const SegmentActivityInputSchema = z.object({
+    segmentId: z.string().min(1, 'Segment ID is required'),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
+/**
+ * Segment activity output schema
+ */
+export const SegmentActivityOutputSchema = z.object({
+    Opens: z.number(),
+    Clicks: z.number(),
+    Unsubscribes: z.number(),
+    Bounces: z.number(),
+    UniqueOpens: z.number(),
+});
+//# sourceMappingURL=segments.js.map
