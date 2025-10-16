@@ -16,12 +16,19 @@ import {
   UnscheduleCampaignOutputSchema,
   DeleteCampaignInputSchema,
   DeleteCampaignOutputSchema,
+  CampaignDetailsOutputSchema,
   CampaignSummaryInputSchema,
   CampaignSummaryOutputSchema,
   CampaignActivityInputSchema,
   CampaignOpensOutputSchema,
   CampaignClicksOutputSchema,
-  CampaignBouncesOutputSchema
+  CampaignBouncesOutputSchema,
+  CampaignDetailsOutput,
+  CampaignRecipientsOutputSchema,
+  CampaignUnsubscribesOutputSchema,
+  CampaignSpamComplaintsOutputSchema,
+  CampaignEmailClientsOutputSchema,
+  CampaignListsAndSegmentsOutputSchema,
 } from '../../types/campaigns.js';
 
 /**
@@ -137,10 +144,10 @@ export async function sendPreview(input: {
 /**
  * Get campaign details
  */
-export async function getCampaignDetails(campaignId: string) {
+export async function getCampaignDetails(campaignId: string): Promise<CampaignDetailsOutput> {
   const response = await campaignMonitorClient.get(`/campaigns/${campaignId}.json`);
   const data = campaignMonitorClient.handleResponse(response);
-  return data;
+  return CampaignDetailsOutputSchema.parse(data);
 }
 
 /**
@@ -152,10 +159,10 @@ export async function updateCampaign(campaignId: string, updates: {
   fromName?: string;
   fromEmail?: string;
   replyTo?: string;
-}) {
+}): Promise<CampaignDetailsOutput> {
   const response = await campaignMonitorClient.put(`/campaigns/${campaignId}.json`, updates);
   const data = campaignMonitorClient.handleResponse(response);
-  return data;
+  return CampaignDetailsOutputSchema.parse(data);
 }
 
 /**
@@ -352,11 +359,11 @@ export async function getCampaignRecipients(input: {
   campaignId: string;
   page?: number;
   pagesize?: number;
-  orderfield?: 'email' | 'date';
+  orderfield?: 'email' | 'list';
   orderdirection?: 'asc' | 'desc';
 }) {
   // Validate input
-  const { campaignId, page = 1, pagesize = 1000, orderfield = 'date', orderdirection = 'desc' } = input;
+  const { campaignId, page = 1, pagesize = 1000, orderfield = 'email', orderdirection = 'asc' } = input;
 
   // Prepare query parameters
   const queryParams = {
@@ -370,7 +377,8 @@ export async function getCampaignRecipients(input: {
   const response = await campaignMonitorClient.get(`/campaigns/${campaignId}/recipients.json${queryString}`);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // Parse and validate response
+  return CampaignRecipientsOutputSchema.parse(data);
 }
 
 /**
@@ -380,11 +388,11 @@ export async function getCampaignUnsubscribes(input: {
   campaignId: string;
   page?: number;
   pagesize?: number;
-  orderfield?: 'email' | 'date';
+  orderfield?: 'email' | 'list' | 'date';
   orderdirection?: 'asc' | 'desc';
   date?: string;
 }) {
-  const { campaignId, page = 1, pagesize = 1000, orderfield = 'date', orderdirection = 'desc', date } = input;
+  const { campaignId, page = 1, pagesize = 1000, orderfield = 'date', orderdirection = 'asc', date } = input;
 
   const queryParams = {
     page,
@@ -398,7 +406,8 @@ export async function getCampaignUnsubscribes(input: {
   const response = await campaignMonitorClient.get(`/campaigns/${campaignId}/unsubscribes.json${queryString}`);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // Parse and validate response
+  return CampaignUnsubscribesOutputSchema.parse(data);
 }
 
 /**
@@ -440,7 +449,8 @@ export async function getCampaignEmailClients(campaignId: string) {
   const response = await campaignMonitorClient.get(`/campaigns/${campaignId}/emailclientusage.json`);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // Parse and validate response
+  return CampaignEmailClientsOutputSchema.parse(data);
 }
 
 /**
@@ -454,5 +464,6 @@ export async function getCampaignListsAndSegments(campaignId: string) {
   const response = await campaignMonitorClient.get(`/campaigns/${campaignId}/listsandsegments.json`);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // Parse and validate response
+  return CampaignListsAndSegmentsOutputSchema.parse(data);
 }

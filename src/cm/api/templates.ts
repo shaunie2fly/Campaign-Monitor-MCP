@@ -12,7 +12,12 @@ import {
   UpdateTemplateOutputSchema,
   ValidateTemplateInputSchema,
   ValidateTemplateOutputSchema,
-  TemplateContentVariablesOutputSchema
+  TemplateContentVariablesOutputSchema,
+  TemplatePreviewOutputSchema,
+  TemplateScreenshotOutputSchema,
+  TemplateCloneOutputSchema,
+  TemplateNameUpdateOutputSchema,
+  TemplateContentUpdateOutputSchema
 } from '../../types/templates.js';
 
 /**
@@ -101,31 +106,39 @@ export async function deleteTemplate(templateId: string) {
 }
 
 /**
- * Get template preview URL
+ * Get template preview URL (uses template details endpoint)
  */
 export async function getTemplatePreview(templateId: string) {
   if (!templateId || typeof templateId !== 'string') {
     throw new Error('Template ID is required and must be a string');
   }
 
-  const response = await campaignMonitorClient.get(`/templates/${templateId}/preview.json`);
+  const response = await campaignMonitorClient.get(`/templates/${templateId}.json`);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // Extract preview URL from template details
+  const templateDetails = TemplateDetailsOutputSchema.parse(data);
+  return TemplatePreviewOutputSchema.parse({
+    PreviewURL: templateDetails.PreviewURL,
+  });
 }
 
 /**
- * Get template screenshot URL
+ * Get template screenshot URL (uses template details endpoint)
  */
 export async function getTemplateScreenshot(templateId: string) {
   if (!templateId || typeof templateId !== 'string') {
     throw new Error('Template ID is required and must be a string');
   }
 
-  const response = await campaignMonitorClient.get(`/templates/${templateId}/screenshot.json`);
+  const response = await campaignMonitorClient.get(`/templates/${templateId}.json`);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // Extract screenshot URL from template details
+  const templateDetails = TemplateDetailsOutputSchema.parse(data);
+  return TemplateScreenshotOutputSchema.parse({
+    ScreenshotURL: templateDetails.ScreenshotURL,
+  });
 }
 
 /**
@@ -196,24 +209,23 @@ export async function cloneTemplate(templateId: string, input: {
     ClientID: input.clientId,
   };
 
-  const response = await campaignMonitorClient.post(`/templates/${templateId}/clone.json`, requestData);
+  const response = await campaignMonitorClient.post(`/templates/${templateId}/copy.json`, requestData);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // API returns HTTP 202 with no body on success
+  return TemplateCloneOutputSchema.parse({ success: true });
 }
 
 /**
- * Get template statistics
+ * Get template statistics (not available in API v3.3)
  */
 export async function getTemplateStats(templateId: string) {
   if (!templateId || typeof templateId !== 'string') {
     throw new Error('Template ID is required and must be a string');
   }
 
-  const response = await campaignMonitorClient.get(`/templates/${templateId}/stats.json`);
-  const data = campaignMonitorClient.handleResponse(response);
-
-  return data;
+  // This endpoint is not available in Campaign Monitor API v3.3
+  throw new Error('Template statistics are not available as a native Campaign Monitor API endpoint. Statistics can be derived from campaigns created from this template.');
 }
 
 /**
@@ -232,52 +244,47 @@ export async function updateTemplateName(templateId: string, name: string) {
     Name: name,
   };
 
-  const response = await campaignMonitorClient.put(`/templates/${templateId}/name.json`, requestData);
+  const response = await campaignMonitorClient.put(`/templates/${templateId}.json`, requestData);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // API returns HTTP 200 with no body on success
+  return TemplateNameUpdateOutputSchema.parse({ success: true });
 }
 
 /**
- * Get template HTML content
+ * Get template HTML content (not available in API v3.3)
  */
 export async function getTemplateHtml(templateId: string) {
   if (!templateId || typeof templateId !== 'string') {
     throw new Error('Template ID is required and must be a string');
   }
 
-  const response = await campaignMonitorClient.get(`/templates/${templateId}/html.json`);
-  const data = campaignMonitorClient.handleResponse(response);
-
-  return data;
+  // This endpoint is not available in Campaign Monitor API v3.3
+  throw new Error('Template HTML content is not available as a native Campaign Monitor API endpoint. HTML content should be retrieved from your own storage using the HtmlPageURL provided during template creation.');
 }
 
 /**
- * Get template text content
+ * Get template text content (not available in API v3.3)
  */
 export async function getTemplateText(templateId: string) {
   if (!templateId || typeof templateId !== 'string') {
     throw new Error('Template ID is required and must be a string');
   }
 
-  const response = await campaignMonitorClient.get(`/templates/${templateId}/text.json`);
-  const data = campaignMonitorClient.handleResponse(response);
-
-  return data;
+  // This endpoint is not available in Campaign Monitor API v3.3
+  throw new Error('Template text content is not available as a native Campaign Monitor API endpoint. Text content should be retrieved from your own storage using the HtmlPageURL provided during template creation.');
 }
 
 /**
- * Get template usage statistics (how many campaigns use this template)
+ * Get template usage statistics (not available in API v3.3)
  */
 export async function getTemplateUsage(templateId: string) {
   if (!templateId || typeof templateId !== 'string') {
     throw new Error('Template ID is required and must be a string');
   }
 
-  const response = await campaignMonitorClient.get(`/templates/${templateId}/usage.json`);
-  const data = campaignMonitorClient.handleResponse(response);
-
-  return data;
+  // This endpoint is not available in Campaign Monitor API v3.3
+  throw new Error('Template usage statistics are not available as a native Campaign Monitor API endpoint. Usage can be tracked by storing TemplateID when creating campaigns from this template.');
 }
 
 /**
@@ -297,13 +304,13 @@ export async function updateTemplateContent(templateId: string, input: {
   }
 
   const requestData = {
-    HtmlUrl: input.htmlUrl,
-    HtmlContent: input.htmlContent,
-    TextContent: input.textContent,
+    HtmlPageURL: input.htmlUrl,
+    ZipFileURL: input.htmlUrl, // API expects ZipFileURL for content updates
   };
 
-  const response = await campaignMonitorClient.put(`/templates/${templateId}/content.json`, requestData);
+  const response = await campaignMonitorClient.put(`/templates/${templateId}.json`, requestData);
   const data = campaignMonitorClient.handleResponse(response);
 
-  return data;
+  // API returns HTTP 200 with no body on success
+  return TemplateContentUpdateOutputSchema.parse({ success: true });
 }

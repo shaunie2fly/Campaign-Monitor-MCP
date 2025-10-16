@@ -133,7 +133,7 @@ export declare class IdempotencyManager {
     /**
      * Clean up expired records
      */
-    private cleanupExpiredRecords;
+    cleanupExpiredRecords(): void;
     /**
      * Evict old records if we exceed maximum
      */

@@ -62,8 +62,8 @@ export class CampaignMonitorMCPServer {
     };
 
     // Register each tool with the server
-    for (const [name, handler] of Object.entries(tools)) {
-      this.server.setRequestHandler(name, handler);
+    for (const [name, tool] of Object.entries(tools)) {
+      this.server.setRequestHandler(tool.schema, tool.handler);
     }
 
     logger.info(`Registered ${Object.keys(tools).length} MCP tools`, {

@@ -15,6 +15,7 @@ export interface RetryOptions {
 }
 export interface RetryResult<T> {
     success: boolean;
+    response?: HttpResponse<T>;
     data?: T;
     error?: McpError;
     attempts: number;

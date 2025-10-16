@@ -125,7 +125,25 @@ export declare function getCampaignTools(): {
     };
     'cm.update_campaign': {
         description: string;
-        inputSchema: any;
+        inputSchema: z.ZodObject<{
+            name: z.ZodOptional<z.ZodString>;
+            subject: z.ZodOptional<z.ZodString>;
+            fromName: z.ZodOptional<z.ZodString>;
+            fromEmail: z.ZodOptional<z.ZodString>;
+            replyTo: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            name?: string | undefined;
+            subject?: string | undefined;
+            fromName?: string | undefined;
+            fromEmail?: string | undefined;
+            replyTo?: string | undefined;
+        }, {
+            name?: string | undefined;
+            subject?: string | undefined;
+            fromName?: string | undefined;
+            fromEmail?: string | undefined;
+            replyTo?: string | undefined;
+        }>;
         handler: (request: any) => Promise<{
             content: ({
                 type: string;
@@ -233,7 +251,16 @@ export declare function getCampaignTools(): {
     };
     'cm.send_preview': {
         description: string;
-        inputSchema: any;
+        inputSchema: z.ZodObject<{
+            campaignId: z.ZodString;
+            recipients: z.ZodArray<z.ZodString, "many">;
+        }, "strip", z.ZodTypeAny, {
+            campaignId: string;
+            recipients: string[];
+        }, {
+            campaignId: string;
+            recipients: string[];
+        }>;
         handler: (request: any) => Promise<{
             content: ({
                 type: string;

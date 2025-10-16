@@ -275,7 +275,7 @@ export class SafetyChecker {
         if (typeof params.recipientCount === 'number') {
             return params.recipientCount;
         }
-        if (Array.isArray.params?.listIds) {
+        if (Array.isArray(params?.listIds)) {
             // This would require API call to get actual counts
             return 0;
         }

@@ -121,10 +121,11 @@ export function getCampaignTools() {
                 const childLogger = logger.createChild();
                 try {
                     const validatedInput = UpdateCampaignInputSchema.parse(request.params);
-                    const result = await updateCampaign(validatedInput);
+                    const { campaignId, ...updates } = validatedInput;
+                    const result = await updateCampaign(campaignId, updates);
                     childLogger.info('Successfully updated campaign', {
                         context: {
-                            campaignId: validatedInput.campaignId,
+                            campaignId: campaignId,
                             campaignName: result.Name,
                         },
                     });
@@ -217,12 +218,12 @@ export function getCampaignTools() {
                     childLogger.info('Successfully sent campaign', {
                         context: {
                             campaignId: validatedInput.campaignId,
-                            scheduledFor: validatedInput.scheduledDate,
+                            scheduledFor: validatedInput.sendDate,
                             confirmationEmail: result.ConfirmationEmail,
                         },
                     });
-                    const message = validatedInput.scheduledDate
-                        ? `Campaign scheduled for ${validatedInput.scheduledDate}. Confirmation sent to ${result.ConfirmationEmail}`
+                    const message = validatedInput.sendDate
+                        ? `Campaign scheduled for ${validatedInput.sendDate}. Confirmation sent to ${result.ConfirmationEmail}`
                         : `Campaign sent successfully. Confirmation sent to ${result.ConfirmationEmail}`;
                     return {
                         content: [
@@ -314,14 +315,14 @@ export function getCampaignTools() {
                     childLogger.info('Successfully sent campaign preview', {
                         context: {
                             campaignId: validatedInput.campaignId,
-                            previewRecipients: validatedInput.previewRecipients.length,
+                            previewRecipients: validatedInput.recipients.length,
                         },
                     });
                     return {
                         content: [
                             {
                                 type: 'text',
-                                text: `Preview sent successfully to ${validatedInput.previewRecipients.join(', ')}`,
+                                text: `Preview sent successfully to ${validatedInput.recipients.join(', ')}`,
                             },
                             {
                                 type: 'resource',

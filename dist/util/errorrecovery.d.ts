@@ -133,7 +133,7 @@ export declare class RetryStrategy {
     /**
      * Check if error should be retried
      */
-    private shouldRetry;
+    shouldRetry(error: Error, attempt: number, customCondition?: (error: Error, attempt: number) => boolean): boolean;
     /**
      * Calculate delay with exponential backoff and jitter
      */

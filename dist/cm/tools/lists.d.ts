@@ -80,7 +80,22 @@ export declare function getListTools(): {
     };
     'cm.update_list': {
         description: string;
-        inputSchema: any;
+        inputSchema: z.ZodObject<{
+            listId: z.ZodString;
+            name: z.ZodOptional<z.ZodString>;
+            unsubscribeSetting: z.ZodOptional<z.ZodEnum<["AllClientLists", "ThisListOnly"]>>;
+            confirmationSuccessPage: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            listId: string;
+            name?: string | undefined;
+            unsubscribeSetting?: "AllClientLists" | "ThisListOnly" | undefined;
+            confirmationSuccessPage?: string | undefined;
+        }, {
+            listId: string;
+            name?: string | undefined;
+            unsubscribeSetting?: "AllClientLists" | "ThisListOnly" | undefined;
+            confirmationSuccessPage?: string | undefined;
+        }>;
         handler: (request: any) => Promise<{
             content: ({
                 type: string;
@@ -134,24 +149,27 @@ export declare function getListTools(): {
             pagesize: z.ZodOptional<z.ZodNumber>;
             orderfield: z.ZodOptional<z.ZodEnum<["email", "name", "date"]>>;
             orderdirection: z.ZodOptional<z.ZodEnum<["asc", "desc"]>>;
-            addedAfter: z.ZodOptional<z.ZodString>;
-            addedBefore: z.ZodOptional<z.ZodString>;
+            date: z.ZodOptional<z.ZodString>;
+            includetrackingpreference: z.ZodOptional<z.ZodBoolean>;
+            includesmspreference: z.ZodOptional<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             listId: string;
             page?: number | undefined;
             pagesize?: number | undefined;
+            date?: string | undefined;
             orderdirection?: "asc" | "desc" | undefined;
             orderfield?: "date" | "name" | "email" | undefined;
-            addedAfter?: string | undefined;
-            addedBefore?: string | undefined;
+            includetrackingpreference?: boolean | undefined;
+            includesmspreference?: boolean | undefined;
         }, {
             listId: string;
             page?: number | undefined;
             pagesize?: number | undefined;
+            date?: string | undefined;
             orderdirection?: "asc" | "desc" | undefined;
             orderfield?: "date" | "name" | "email" | undefined;
-            addedAfter?: string | undefined;
-            addedBefore?: string | undefined;
+            includetrackingpreference?: boolean | undefined;
+            includesmspreference?: boolean | undefined;
         }>;
         handler: (request: any) => Promise<{
             content: ({
@@ -183,24 +201,27 @@ export declare function getListTools(): {
             pagesize: z.ZodOptional<z.ZodNumber>;
             orderfield: z.ZodOptional<z.ZodEnum<["email", "name", "date"]>>;
             orderdirection: z.ZodOptional<z.ZodEnum<["asc", "desc"]>>;
-            unsubscribedAfter: z.ZodOptional<z.ZodString>;
-            unsubscribedBefore: z.ZodOptional<z.ZodString>;
+            date: z.ZodOptional<z.ZodString>;
+            includetrackingpreference: z.ZodOptional<z.ZodBoolean>;
+            includesmspreference: z.ZodOptional<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             listId: string;
             page?: number | undefined;
             pagesize?: number | undefined;
+            date?: string | undefined;
             orderdirection?: "asc" | "desc" | undefined;
             orderfield?: "date" | "name" | "email" | undefined;
-            unsubscribedAfter?: string | undefined;
-            unsubscribedBefore?: string | undefined;
+            includetrackingpreference?: boolean | undefined;
+            includesmspreference?: boolean | undefined;
         }, {
             listId: string;
             page?: number | undefined;
             pagesize?: number | undefined;
+            date?: string | undefined;
             orderdirection?: "asc" | "desc" | undefined;
             orderfield?: "date" | "name" | "email" | undefined;
-            unsubscribedAfter?: string | undefined;
-            unsubscribedBefore?: string | undefined;
+            includetrackingpreference?: boolean | undefined;
+            includesmspreference?: boolean | undefined;
         }>;
         handler: (request: any) => Promise<{
             content: ({
@@ -232,24 +253,27 @@ export declare function getListTools(): {
             pagesize: z.ZodOptional<z.ZodNumber>;
             orderfield: z.ZodOptional<z.ZodEnum<["email", "name", "date"]>>;
             orderdirection: z.ZodOptional<z.ZodEnum<["asc", "desc"]>>;
-            bouncedAfter: z.ZodOptional<z.ZodString>;
-            bouncedBefore: z.ZodOptional<z.ZodString>;
+            date: z.ZodOptional<z.ZodString>;
+            includetrackingpreference: z.ZodOptional<z.ZodBoolean>;
+            includesmspreference: z.ZodOptional<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             listId: string;
             page?: number | undefined;
             pagesize?: number | undefined;
+            date?: string | undefined;
             orderdirection?: "asc" | "desc" | undefined;
             orderfield?: "date" | "name" | "email" | undefined;
-            bouncedAfter?: string | undefined;
-            bouncedBefore?: string | undefined;
+            includetrackingpreference?: boolean | undefined;
+            includesmspreference?: boolean | undefined;
         }, {
             listId: string;
             page?: number | undefined;
             pagesize?: number | undefined;
+            date?: string | undefined;
             orderdirection?: "asc" | "desc" | undefined;
             orderfield?: "date" | "name" | "email" | undefined;
-            bouncedAfter?: string | undefined;
-            bouncedBefore?: string | undefined;
+            includetrackingpreference?: boolean | undefined;
+            includesmspreference?: boolean | undefined;
         }>;
         handler: (request: any) => Promise<{
             content: ({
@@ -275,7 +299,88 @@ export declare function getListTools(): {
     };
     'cm.add_subscribers': {
         description: string;
-        inputSchema: any;
+        inputSchema: z.ZodObject<{
+            listId: z.ZodString;
+            Subscribers: z.ZodArray<z.ZodObject<{
+                EmailAddress: z.ZodString;
+                Name: z.ZodOptional<z.ZodString>;
+                MobileNumber: z.ZodOptional<z.ZodString>;
+                CustomFields: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    Key: z.ZodString;
+                    Value: z.ZodString;
+                    Clear: z.ZodOptional<z.ZodBoolean>;
+                }, "strip", z.ZodTypeAny, {
+                    Key: string;
+                    Value: string;
+                    Clear?: boolean | undefined;
+                }, {
+                    Key: string;
+                    Value: string;
+                    Clear?: boolean | undefined;
+                }>, "many">>;
+                ConsentToTrack: z.ZodOptional<z.ZodEnum<["Yes", "No", "Unchanged"]>>;
+                ConsentToSendSms: z.ZodOptional<z.ZodEnum<["Yes", "No", "Unchanged"]>>;
+            }, "strip", z.ZodTypeAny, {
+                EmailAddress: string;
+                Name?: string | undefined;
+                MobileNumber?: string | undefined;
+                CustomFields?: {
+                    Key: string;
+                    Value: string;
+                    Clear?: boolean | undefined;
+                }[] | undefined;
+                ConsentToTrack?: "Yes" | "No" | "Unchanged" | undefined;
+                ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
+            }, {
+                EmailAddress: string;
+                Name?: string | undefined;
+                MobileNumber?: string | undefined;
+                CustomFields?: {
+                    Key: string;
+                    Value: string;
+                    Clear?: boolean | undefined;
+                }[] | undefined;
+                ConsentToTrack?: "Yes" | "No" | "Unchanged" | undefined;
+                ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
+            }>, "many">;
+            Resubscribe: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
+            QueueSubscriptionBasedAutoResponders: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
+            RestartSubscriptionBasedAutoresponders: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
+        }, "strip", z.ZodTypeAny, {
+            listId: string;
+            Subscribers: {
+                EmailAddress: string;
+                Name?: string | undefined;
+                MobileNumber?: string | undefined;
+                CustomFields?: {
+                    Key: string;
+                    Value: string;
+                    Clear?: boolean | undefined;
+                }[] | undefined;
+                ConsentToTrack?: "Yes" | "No" | "Unchanged" | undefined;
+                ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
+            }[];
+            Resubscribe: boolean;
+            QueueSubscriptionBasedAutoResponders: boolean;
+            RestartSubscriptionBasedAutoresponders: boolean;
+        }, {
+            listId: string;
+            Subscribers: {
+                EmailAddress: string;
+                Name?: string | undefined;
+                MobileNumber?: string | undefined;
+                CustomFields?: {
+                    Key: string;
+                    Value: string;
+                    Clear?: boolean | undefined;
+                }[] | undefined;
+                ConsentToTrack?: "Yes" | "No" | "Unchanged" | undefined;
+                ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
+            }[];
+            Resubscribe?: boolean | undefined;
+            QueueSubscriptionBasedAutoResponders?: boolean | undefined;
+            RestartSubscriptionBasedAutoresponders?: boolean | undefined;
+        }>;
         handler: (request: any) => Promise<{
             content: ({
                 type: string;
@@ -300,7 +405,16 @@ export declare function getListTools(): {
     };
     'cm.unsubscribe_subscribers': {
         description: string;
-        inputSchema: any;
+        inputSchema: z.ZodObject<{
+            listId: z.ZodString;
+            emailAddress: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            listId: string;
+            emailAddress: string;
+        }, {
+            listId: string;
+            emailAddress: string;
+        }>;
         handler: (request: any) => Promise<{
             content: ({
                 type: string;
@@ -325,7 +439,13 @@ export declare function getListTools(): {
     };
     'cm.validate_emails': {
         description: string;
-        inputSchema: any;
+        inputSchema: z.ZodObject<{
+            emailAddresses: z.ZodArray<z.ZodString, "many">;
+        }, "strip", z.ZodTypeAny, {
+            emailAddresses: string[];
+        }, {
+            emailAddresses: string[];
+        }>;
         handler: (request: any) => Promise<{
             content: ({
                 type: string;

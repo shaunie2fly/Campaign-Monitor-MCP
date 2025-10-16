@@ -13,6 +13,27 @@ export const SegmentSchema = z.object({
     ListID: z.string(),
 });
 /**
+ * Client segments input schema
+ */
+export const ClientSegmentsInputSchema = z.object({
+    clientId: z.string().min(1, 'Client ID is required'),
+    page: z.number().int().positive().optional().default(1),
+    pagesize: z.number().int().positive().max(1000).optional().default(1000),
+});
+/**
+ * Client segments output schema
+ */
+export const ClientSegmentsOutputSchema = z.object({
+    Results: z.array(SegmentSchema),
+    ResultsOrderedBy: z.string(),
+    OrderDirection: z.string(),
+    PageNumber: z.number(),
+    PageSize: z.number(),
+    RecordsOnThisPage: z.number(),
+    TotalNumberOfRecords: z.number(),
+    NumberOfPages: z.number(),
+});
+/**
  * Segment rules schema
  */
 export const SegmentRuleSchema = z.object({

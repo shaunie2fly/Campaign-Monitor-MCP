@@ -3,7 +3,7 @@
  * Handles all list-related API operations
  */
 import { campaignMonitorClient } from '../client.js';
-import { CreateListInputSchema, CreateListOutputSchema, ListDetailsOutputSchema, ListStatsSchema, ListCustomFieldsOutputSchema, ListSubscribersInputSchema, ListSubscribersOutputSchema } from '../../types/lists.js';
+import { CreateListInputSchema, CreateListOutputSchema, ListDetailsOutputSchema, ListStatsSchema, ListCustomFieldsOutputSchema, ListSubscribersInputSchema, PagedSubscribersResponseSchema, ImportSubscribersRequestSchema, ImportSubscribersSuccessSchema, ImportSubscribersFailureSchema, UnsubscribeSubscribersInputSchema } from '../../types/lists.js';
 /**
  * Create a new list
  */
@@ -109,9 +109,9 @@ export async function deleteCustomField(listId, fieldId) {
     return data;
 }
 /**
- * Get subscribers for a list
+ * Get active subscribers for a list
  */
-export async function getListSubscribers(input) {
+export async function getActiveSubscribers(input) {
     // Validate input
     const validatedInput = ListSubscribersInputSchema.parse(input);
     // Prepare query parameters
@@ -120,13 +120,111 @@ export async function getListSubscribers(input) {
         pagesize: validatedInput.pagesize,
         orderfield: validatedInput.orderfield,
         orderdirection: validatedInput.orderdirection,
-        addedSince: validatedInput.addedSince,
+        date: validatedInput.date,
+        includetrackingpreference: validatedInput.includetrackingpreference,
+        includesmspreference: validatedInput.includesmspreference,
     };
     const queryString = campaignMonitorClient.buildQueryString(queryParams);
     const response = await campaignMonitorClient.get(`/lists/${validatedInput.listId}/active.json${queryString}`);
     const data = campaignMonitorClient.handleResponse(response);
     // Parse and validate response
-    return ListSubscribersOutputSchema.parse(data);
+    return PagedSubscribersResponseSchema.parse(data);
+}
+/**
+ * Get unsubscribed subscribers for a list
+ */
+export async function getUnsubscribedSubscribers(input) {
+    // Validate input
+    const validatedInput = ListSubscribersInputSchema.parse(input);
+    // Prepare query parameters
+    const queryParams = {
+        page: validatedInput.page,
+        pagesize: validatedInput.pagesize,
+        orderfield: validatedInput.orderfield,
+        orderdirection: validatedInput.orderdirection,
+        date: validatedInput.date,
+        includetrackingpreference: validatedInput.includetrackingpreference,
+        includesmspreference: validatedInput.includesmspreference,
+    };
+    const queryString = campaignMonitorClient.buildQueryString(queryParams);
+    const response = await campaignMonitorClient.get(`/lists/${validatedInput.listId}/unsubscribed.json${queryString}`);
+    const data = campaignMonitorClient.handleResponse(response);
+    // Parse and validate response
+    return PagedSubscribersResponseSchema.parse(data);
+}
+/**
+ * Get bounced subscribers for a list
+ */
+export async function getBouncedSubscribers(input) {
+    // Validate input
+    const validatedInput = ListSubscribersInputSchema.parse(input);
+    // Prepare query parameters
+    const queryParams = {
+        page: validatedInput.page,
+        pagesize: validatedInput.pagesize,
+        orderfield: validatedInput.orderfield,
+        orderdirection: validatedInput.orderdirection,
+        date: validatedInput.date,
+        includetrackingpreference: validatedInput.includetrackingpreference,
+        includesmspreference: validatedInput.includesmspreference,
+    };
+    const queryString = campaignMonitorClient.buildQueryString(queryParams);
+    const response = await campaignMonitorClient.get(`/lists/${validatedInput.listId}/bounced.json${queryString}`);
+    const data = campaignMonitorClient.handleResponse(response);
+    // Parse and validate response
+    return PagedSubscribersResponseSchema.parse(data);
+}
+/**
+ * Add subscribers to a list (bulk import)
+ */
+export async function addSubscribers(input) {
+    // Extract listId and validate the rest
+    const { listId, ...requestData } = input;
+    // Validate the request data (excluding listId)
+    const validatedRequestData = ImportSubscribersRequestSchema.parse(requestData);
+    const response = await campaignMonitorClient.post(`/subscribers/${listId}/import.json`, validatedRequestData);
+    const data = campaignMonitorClient.handleResponse(response);
+    // Parse and validate response based on status code
+    if (response.status === 201) {
+        return ImportSubscribersSuccessSchema.parse(data);
+    }
+    else {
+        // For partial failures (400), the response structure is different
+        return ImportSubscribersFailureSchema.parse(data);
+    }
+}
+/**
+ * Unsubscribe a single subscriber from a list
+ */
+export async function unsubscribeSubscribers(input) {
+    // Validate input
+    const validatedInput = UnsubscribeSubscribersInputSchema.parse(input);
+    const requestData = {
+        EmailAddress: validatedInput.emailAddress,
+    };
+    const response = await campaignMonitorClient.post(`/subscribers/${validatedInput.listId}/unsubscribe.json`, requestData);
+    // This endpoint returns 200 OK with no body on success
+    return { success: true };
+}
+/**
+ * Validate email addresses (placeholder - no native endpoint)
+ * Note: This is not a native Campaign Monitor API endpoint
+ * This would need to be implemented with a third-party service
+ */
+export async function validateEmailAddresses(input) {
+    throw new Error('Email validation is not available as a native Campaign Monitor API endpoint. Please use a third-party email validation service.');
+}
+// Legacy function for backward compatibility
+export async function getListSubscribers(input) {
+    // Map legacy parameters to new function
+    return getActiveSubscribers({
+        listId: input.listId,
+        page: input.page,
+        pagesize: input.pagesize,
+        orderfield: input.orderfield,
+        orderdirection: input.orderdirection,
+        date: input.addedSince, // Map addedSince to date parameter
+    });
 }
 /**
  * Get unsubscribed subscribers for a list

@@ -85,6 +85,7 @@ export const ClientListsOutputSchema = z.object({
     lists: z.array(ClientListSchema),
     numberOfPages: z.number(),
     numberOfResults: z.number(),
+    page: z.number().optional(),
 });
 /**
  * Input schema for client_segments
@@ -99,6 +100,7 @@ export const ClientSegmentsOutputSchema = z.object({
     segments: z.array(ClientSegmentSchema),
     numberOfPages: z.number(),
     numberOfResults: z.number(),
+    page: z.number().optional(),
 });
 /**
  * Input schema for client_templates
@@ -113,6 +115,7 @@ export const ClientTemplatesOutputSchema = z.object({
     templates: z.array(ClientTemplateSchema),
     numberOfPages: z.number(),
     numberOfResults: z.number(),
+    page: z.number().optional(),
 });
 /**
  * Base campaign structure

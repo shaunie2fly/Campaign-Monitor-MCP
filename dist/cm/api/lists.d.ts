@@ -11,7 +11,7 @@ export declare function createList(input: {
     unsubscribeSetting: 'AllClientLists' | 'ThisListOnly';
     confirmationSuccessPage?: string;
 }): Promise<{
-    listId: string;
+    ListID: string;
 }>;
 /**
  * Get detailed information about a list
@@ -19,8 +19,8 @@ export declare function createList(input: {
 export declare function getListDetails(listId: string): Promise<{
     Name: string;
     ListID: string;
-    ActiveSubscribers: number;
     CreatedDate: string;
+    TotalActiveSubscribers: number;
     UnsubscribePage: string;
     ModifiedDate: string;
     ConfirmationSuccessPage?: string | undefined;
@@ -68,8 +68,174 @@ export declare function updateCustomField(listId: string, fieldId: string, input
  */
 export declare function deleteCustomField(listId: string, fieldId: string): Promise<unknown>;
 /**
- * Get subscribers for a list
+ * Get active subscribers for a list
  */
+export declare function getActiveSubscribers(input: {
+    listId: string;
+    page?: number;
+    pagesize?: number;
+    orderfield?: 'email' | 'name' | 'date';
+    orderdirection?: 'asc' | 'desc';
+    date?: string;
+    includetrackingpreference?: boolean;
+    includesmspreference?: boolean;
+}): Promise<{
+    Results: {
+        Date: string;
+        EmailAddress: string;
+        ListJoinedDate: string;
+        State: "Active" | "Unconfirmed" | "Unsubscribed" | "Bounced" | "Deleted";
+        Name?: string | undefined;
+        MobileNumber?: string | undefined;
+        CustomFields?: {
+            Key: string;
+            Value: string;
+            Clear?: boolean | undefined;
+        }[] | undefined;
+        ReadsEmailWith?: string | undefined;
+        ConsentToTrack?: "" | "Yes" | "No" | undefined;
+        ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
+    }[];
+    ResultsOrderedBy: "date" | "name" | "email";
+    OrderDirection: "asc" | "desc";
+    PageNumber: number;
+    PageSize: number;
+    RecordsOnThisPage: number;
+    TotalNumberOfRecords: number;
+    NumberOfPages: number;
+}>;
+/**
+ * Get unsubscribed subscribers for a list
+ */
+export declare function getUnsubscribedSubscribers(input: {
+    listId: string;
+    page?: number;
+    pagesize?: number;
+    orderfield?: 'email' | 'name' | 'date';
+    orderdirection?: 'asc' | 'desc';
+    date?: string;
+    includetrackingpreference?: boolean;
+    includesmspreference?: boolean;
+}): Promise<{
+    Results: {
+        Date: string;
+        EmailAddress: string;
+        ListJoinedDate: string;
+        State: "Active" | "Unconfirmed" | "Unsubscribed" | "Bounced" | "Deleted";
+        Name?: string | undefined;
+        MobileNumber?: string | undefined;
+        CustomFields?: {
+            Key: string;
+            Value: string;
+            Clear?: boolean | undefined;
+        }[] | undefined;
+        ReadsEmailWith?: string | undefined;
+        ConsentToTrack?: "" | "Yes" | "No" | undefined;
+        ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
+    }[];
+    ResultsOrderedBy: "date" | "name" | "email";
+    OrderDirection: "asc" | "desc";
+    PageNumber: number;
+    PageSize: number;
+    RecordsOnThisPage: number;
+    TotalNumberOfRecords: number;
+    NumberOfPages: number;
+}>;
+/**
+ * Get bounced subscribers for a list
+ */
+export declare function getBouncedSubscribers(input: {
+    listId: string;
+    page?: number;
+    pagesize?: number;
+    orderfield?: 'email' | 'name' | 'date';
+    orderdirection?: 'asc' | 'desc';
+    date?: string;
+    includetrackingpreference?: boolean;
+    includesmspreference?: boolean;
+}): Promise<{
+    Results: {
+        Date: string;
+        EmailAddress: string;
+        ListJoinedDate: string;
+        State: "Active" | "Unconfirmed" | "Unsubscribed" | "Bounced" | "Deleted";
+        Name?: string | undefined;
+        MobileNumber?: string | undefined;
+        CustomFields?: {
+            Key: string;
+            Value: string;
+            Clear?: boolean | undefined;
+        }[] | undefined;
+        ReadsEmailWith?: string | undefined;
+        ConsentToTrack?: "" | "Yes" | "No" | undefined;
+        ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
+    }[];
+    ResultsOrderedBy: "date" | "name" | "email";
+    OrderDirection: "asc" | "desc";
+    PageNumber: number;
+    PageSize: number;
+    RecordsOnThisPage: number;
+    TotalNumberOfRecords: number;
+    NumberOfPages: number;
+}>;
+/**
+ * Add subscribers to a list (bulk import)
+ */
+export declare function addSubscribers(input: {
+    listId: string;
+    subscribers: Array<{
+        EmailAddress: string;
+        Name?: string;
+        MobileNumber?: string;
+        CustomFields?: Array<{
+            Key: string;
+            Value: string;
+            Clear?: boolean;
+        }>;
+        ConsentToTrack?: 'Yes' | 'No' | 'Unchanged';
+        ConsentToSendSms?: 'Yes' | 'No' | 'Unchanged';
+    }>;
+    Resubscribe?: boolean;
+    QueueSubscriptionBasedAutoResponders?: boolean;
+    RestartSubscriptionBasedAutoresponders?: boolean;
+}): Promise<{
+    FailureDetails: any[];
+    TotalUniqueEmailsSubmitted: number;
+    TotalExistingSubscribers: number;
+    TotalNewSubscribers: number;
+    DuplicateEmailsInSubmission: string[];
+} | {
+    Code: number;
+    Message: string;
+    ResultData: {
+        FailureDetails: {
+            Code: number;
+            Message: string;
+            EmailAddress: string;
+        }[];
+        TotalUniqueEmailsSubmitted: number;
+        TotalExistingSubscribers: number;
+        TotalNewSubscribers: number;
+        DuplicateEmailsInSubmission: string[];
+    };
+}>;
+/**
+ * Unsubscribe a single subscriber from a list
+ */
+export declare function unsubscribeSubscribers(input: {
+    listId: string;
+    emailAddress: string;
+}): Promise<{
+    success: boolean;
+}>;
+/**
+ * Validate email addresses (placeholder - no native endpoint)
+ * Note: This is not a native Campaign Monitor API endpoint
+ * This would need to be implemented with a third-party service
+ */
+export declare function validateEmailAddresses(input: {
+    emailAddresses: string[];
+}): Promise<void>;
 export declare function getListSubscribers(input: {
     listId: string;
     page?: number;
@@ -81,15 +247,21 @@ export declare function getListSubscribers(input: {
     Results: {
         Date: string;
         EmailAddress: string;
-        State: "Active" | "Unsubscribed" | "Bounced" | "Deleted";
+        ListJoinedDate: string;
+        State: "Active" | "Unconfirmed" | "Unsubscribed" | "Bounced" | "Deleted";
         Name?: string | undefined;
+        MobileNumber?: string | undefined;
         CustomFields?: {
             Key: string;
-            Value: string | number | boolean;
+            Value: string;
+            Clear?: boolean | undefined;
         }[] | undefined;
+        ReadsEmailWith?: string | undefined;
+        ConsentToTrack?: "" | "Yes" | "No" | undefined;
+        ConsentToSendSms?: "Yes" | "No" | "Unchanged" | undefined;
     }[];
-    ResultsOrderedBy: string;
-    OrderDirection: string;
+    ResultsOrderedBy: "date" | "name" | "email";
+    OrderDirection: "asc" | "desc";
     PageNumber: number;
     PageSize: number;
     RecordsOnThisPage: number;

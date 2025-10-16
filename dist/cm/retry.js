@@ -29,6 +29,7 @@ export async function executeWithRetry(requestFn, options = {}) {
             if (response.ok || !isRetryableResponse(response, opts)) {
                 return {
                     success: true,
+                    response,
                     data: response.data,
                     attempts: attempt + 1,
                     totalDelayMs: totalDelay,

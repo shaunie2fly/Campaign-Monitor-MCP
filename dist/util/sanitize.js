@@ -20,7 +20,7 @@ export function validateEmailAddress(email) {
     }
     // Local part length constraint
     const [localPart] = email.split('@');
-    if (localPart.length > 64) {
+    if (!localPart || localPart.length > 64) {
         return false;
     }
     // Prevent obviously dangerous email patterns

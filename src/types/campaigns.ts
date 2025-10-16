@@ -38,11 +38,6 @@ export const FromNameSchema = z.string()
   .max(100, 'From name must be 100 characters or less');
 
 /**
- * Campaign creation input schema (alias)
- */
-export const CreateCampaignInputSchema = CreateCampaignDraftInputSchema;
-
-/**
  * Campaign creation input schema (from HTML)
  */
 export const CreateCampaignDraftInputSchema = z.object({
@@ -64,6 +59,11 @@ export const CreateCampaignDraftInputSchema = z.object({
     path: ['listIds'],
   }
 );
+
+/**
+ * Campaign creation input schema (alias)
+ */
+export const CreateCampaignInputSchema = CreateCampaignDraftInputSchema;
 
 /**
  * Template content schema (dynamic content replacement)
@@ -97,12 +97,33 @@ export const CreateCampaignFromTemplateInputSchema = z.object({
  */
 export const CreateCampaignDraftOutputSchema = z.object({
   campaignId: z.string(),
+  CampaignID: z.string(),
+  Name: z.string(),
 });
 
 /**
  * Campaign creation output schema (alias for consistency)
  */
 export const CreateCampaignOutputSchema = CreateCampaignDraftOutputSchema;
+
+/**
+ * Campaign details output schema
+ */
+export const CampaignDetailsOutputSchema = z.object({
+  CampaignID: z.string(),
+  Name: z.string(),
+  Subject: z.string(),
+  FromName: z.string(),
+  FromEmail: z.string(),
+  ReplyTo: z.string().optional(),
+  CampaignStatus: z.string(),
+  SentDate: z.string().optional(),
+  ScheduledDate: z.string().optional(),
+  PreviewURL: z.string().optional(),
+  WebVersionURL: z.string().optional(),
+  Lists: z.array(z.unknown()).optional(),
+  Segments: z.array(z.unknown()).optional(),
+});
 
 /**
  * Recipients array validation (1-15 recipients)
@@ -118,8 +139,17 @@ export const SendCampaignPreviewInputSchema = z.object({
   campaignId: z.string().min(1, 'Campaign ID is required'),
   recipients: RecipientsSchema,
 });
-  .min(1, 'At least one recipient is required')
-  .max(15, 'Maximum 15 recipients allowed');
+
+/**
+ * Update campaign input schema
+ */
+export const UpdateCampaignInputSchema = z.object({
+  name: CampaignNameSchema.optional(),
+  subject: SubjectSchema.optional(),
+  fromName: FromNameSchema.optional(),
+  fromEmail: EmailSchema.optional(),
+  replyTo: EmailSchema.optional(),
+});
 
 /**
  * Campaign preview input schema
@@ -135,6 +165,7 @@ export const PreviewCampaignInputSchema = z.object({
 export const PreviewCampaignOutputSchema = z.object({
   success: z.boolean(),
   message: z.string(),
+  previewRecipients: z.array(z.string()).optional(),
 });
 
 /**
@@ -165,6 +196,7 @@ export const SendCampaignOutputSchema = z.object({
   success: z.boolean(),
   scheduledDate: z.string().optional(),
   message: z.string(),
+  ConfirmationEmail: z.string().optional(),
 });
 
 /**
@@ -288,12 +320,118 @@ export const CampaignSummaryOutputSchema = z.object({
   webVersionURL: z.string().url(),
   worldviewURL: z.string().url(),
   spamComplaints: z.number(),
+  // Campaign Monitor API field names
+  Recipients: z.number(),
+  TotalOpened: z.number(),
+  Clicks: z.number(),
+});
+
+/**
+ * Pagination metadata schema for campaign responses
+ */
+export const PagedMetaSchema = z.object({
+  ResultsOrderedBy: z.enum(['email', 'list', 'date']),
+  OrderDirection: z.enum(['asc', 'desc']),
+  PageNumber: z.number(),
+  PageSize: z.number(),
+  RecordsOnThisPage: z.number(),
+  TotalNumberOfRecords: z.number(),
+  NumberOfPages: z.number(),
+});
+
+/**
+ * Campaign recipient schema
+ */
+export const CampaignRecipientSchema = z.object({
+  EmailAddress: z.string(),
+  ListID: z.string(),
+});
+
+/**
+ * Campaign recipients output schema
+ */
+export const CampaignRecipientsOutputSchema = PagedMetaSchema.extend({
+  Results: z.array(CampaignRecipientSchema),
+});
+
+/**
+ * Campaign unsubscribe schema
+ */
+export const CampaignUnsubscribeSchema = z.object({
+  EmailAddress: z.string(),
+  ListID: z.string(),
+  Date: z.string(),
+  IPAddress: z.string(),
+});
+
+/**
+ * Campaign unsubscribes output schema
+ */
+export const CampaignUnsubscribesOutputSchema = PagedMetaSchema.extend({
+  Results: z.array(CampaignUnsubscribeSchema),
+});
+
+/**
+ * Campaign spam complaint schema
+ */
+export const CampaignSpamComplaintSchema = z.object({
+  EmailAddress: z.string(),
+  ListID: z.string(),
+  Date: z.string(),
+});
+
+/**
+ * Campaign spam complaints output schema
+ */
+export const CampaignSpamComplaintsOutputSchema = PagedMetaSchema.extend({
+  Results: z.array(CampaignSpamComplaintSchema),
+});
+
+/**
+ * Campaign email client usage schema
+ */
+export const CampaignEmailClientUsageSchema = z.object({
+  Client: z.string(),
+  Version: z.string(),
+  Percentage: z.number(),
+  Subscribers: z.number(),
+});
+
+/**
+ * Campaign email clients output schema (array, not paged)
+ */
+export const CampaignEmailClientsOutputSchema = z.array(CampaignEmailClientUsageSchema);
+
+/**
+ * Campaign list schema
+ */
+export const CampaignListSchema = z.object({
+  ListID: z.string(),
+  Name: z.string(),
+});
+
+/**
+ * Campaign segment schema
+ */
+export const CampaignSegmentSchema = z.object({
+  ListID: z.string(),
+  SegmentID: z.string(),
+  Title: z.string(),
+});
+
+/**
+ * Campaign lists and segments output schema
+ */
+export const CampaignListsAndSegmentsOutputSchema = z.object({
+  Lists: z.array(CampaignListSchema),
+  Segments: z.array(CampaignSegmentSchema),
 });
 
 // Export types for TypeScript
 export type CreateCampaignDraftInput = z.infer<typeof CreateCampaignDraftInputSchema>;
 export type CreateCampaignFromTemplateInput = z.infer<typeof CreateCampaignFromTemplateInputSchema>;
 export type CreateCampaignOutput = z.infer<typeof CreateCampaignOutputSchema>;
+export type CampaignDetailsOutput = z.infer<typeof CampaignDetailsOutputSchema>;
 export type PreviewCampaignInput = z.infer<typeof PreviewCampaignInputSchema>;
 export type PreviewCampaignOutput = z.infer<typeof PreviewCampaignOutputSchema>;
 export type SendCampaignInput = z.infer<typeof SendCampaignInputSchema>;
@@ -311,3 +449,15 @@ export type CampaignOpensOutput = z.infer<typeof CampaignOpensOutputSchema>;
 export type CampaignClicksOutput = z.infer<typeof CampaignClicksOutputSchema>;
 export type CampaignBouncesOutput = z.infer<typeof CampaignBouncesOutputSchema>;
 export type CampaignSummaryOutput = z.infer<typeof CampaignSummaryOutputSchema>;
+export type PagedMeta = z.infer<typeof PagedMetaSchema>;
+export type CampaignRecipient = z.infer<typeof CampaignRecipientSchema>;
+export type CampaignRecipientsOutput = z.infer<typeof CampaignRecipientsOutputSchema>;
+export type CampaignUnsubscribe = z.infer<typeof CampaignUnsubscribeSchema>;
+export type CampaignUnsubscribesOutput = z.infer<typeof CampaignUnsubscribesOutputSchema>;
+export type CampaignSpamComplaint = z.infer<typeof CampaignSpamComplaintSchema>;
+export type CampaignSpamComplaintsOutput = z.infer<typeof CampaignSpamComplaintsOutputSchema>;
+export type CampaignEmailClientUsage = z.infer<typeof CampaignEmailClientUsageSchema>;
+export type CampaignEmailClientsOutput = z.infer<typeof CampaignEmailClientsOutputSchema>;
+export type CampaignList = z.infer<typeof CampaignListSchema>;
+export type CampaignSegment = z.infer<typeof CampaignSegmentSchema>;
+export type CampaignListsAndSegmentsOutput = z.infer<typeof CampaignListsAndSegmentsOutputSchema>;

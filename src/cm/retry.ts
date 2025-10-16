@@ -19,6 +19,7 @@ export interface RetryOptions {
 
 export interface RetryResult<T> {
   success: boolean;
+  response?: HttpResponse<T>;
   data?: T;
   error?: McpError;
   attempts: number;
@@ -57,6 +58,7 @@ export async function executeWithRetry<T>(
       if (response.ok || !isRetryableResponse(response, opts)) {
         return {
           success: true,
+          response,
           data: response.data,
           attempts: attempt + 1,
           totalDelayMs: totalDelay,

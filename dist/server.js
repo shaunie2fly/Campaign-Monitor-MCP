@@ -52,8 +52,8 @@ export class CampaignMonitorMCPServer {
             ...getReportTools(),
         };
         // Register each tool with the server
-        for (const [name, handler] of Object.entries(tools)) {
-            this.server.setRequestHandler(name, handler);
+        for (const [name, tool] of Object.entries(tools)) {
+            this.server.setRequestHandler(tool.schema, tool.handler);
         }
         logger.info(`Registered ${Object.keys(tools).length} MCP tools`, {
             context: {
@@ -137,4 +137,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         process.exit(1);
     });
 }
+// Export already handled by class declaration
 //# sourceMappingURL=server.js.map

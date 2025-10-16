@@ -88,7 +88,7 @@ export class HttpClient {
       }
 
       // Parse JSON response
-      const data = await this.parseJsonResponse(response);
+      const data = await this.parseJsonResponse<T>(response);
 
       return {
         data,
@@ -144,7 +144,7 @@ export class HttpClient {
   /**
    * Parse JSON response with error handling
    */
-  private async parseJsonResponse(response: Response): Promise<unknown> {
+  private async parseJsonResponse<T>(response: Response): Promise<T> {
     const contentType = response.headers.get('content-type');
 
     if (!contentType?.includes('application/json')) {
@@ -153,7 +153,7 @@ export class HttpClient {
     }
 
     try {
-      return await response.json();
+      return await response.json() as T;
     } catch (error) {
       throw new Error(`Failed to parse JSON response: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }

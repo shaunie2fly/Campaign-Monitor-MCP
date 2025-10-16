@@ -181,6 +181,7 @@ export declare const ClientListsOutputSchema: z.ZodObject<{
     }>, "many">;
     numberOfPages: z.ZodNumber;
     numberOfResults: z.ZodNumber;
+    page: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     lists: {
         Name: string;
@@ -189,6 +190,7 @@ export declare const ClientListsOutputSchema: z.ZodObject<{
     }[];
     numberOfPages: number;
     numberOfResults: number;
+    page?: number | undefined;
 }, {
     lists: {
         Name: string;
@@ -197,6 +199,7 @@ export declare const ClientListsOutputSchema: z.ZodObject<{
     }[];
     numberOfPages: number;
     numberOfResults: number;
+    page?: number | undefined;
 }>;
 /**
  * Input schema for client_segments
@@ -237,6 +240,7 @@ export declare const ClientSegmentsOutputSchema: z.ZodObject<{
     }>, "many">;
     numberOfPages: z.ZodNumber;
     numberOfResults: z.ZodNumber;
+    page: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     numberOfPages: number;
     numberOfResults: number;
@@ -246,6 +250,7 @@ export declare const ClientSegmentsOutputSchema: z.ZodObject<{
         ActiveSubscribers: number;
         SegmentID: string;
     }[];
+    page?: number | undefined;
 }, {
     numberOfPages: number;
     numberOfResults: number;
@@ -255,6 +260,7 @@ export declare const ClientSegmentsOutputSchema: z.ZodObject<{
         ActiveSubscribers: number;
         SegmentID: string;
     }[];
+    page?: number | undefined;
 }>;
 /**
  * Input schema for client_templates
@@ -295,6 +301,7 @@ export declare const ClientTemplatesOutputSchema: z.ZodObject<{
     }>, "many">;
     numberOfPages: z.ZodNumber;
     numberOfResults: z.ZodNumber;
+    page: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     numberOfPages: number;
     numberOfResults: number;
@@ -304,6 +311,7 @@ export declare const ClientTemplatesOutputSchema: z.ZodObject<{
         PreviewURL: string;
         ScreenshotURL: string;
     }[];
+    page?: number | undefined;
 }, {
     numberOfPages: number;
     numberOfResults: number;
@@ -313,6 +321,7 @@ export declare const ClientTemplatesOutputSchema: z.ZodObject<{
         PreviewURL: string;
         ScreenshotURL: string;
     }[];
+    page?: number | undefined;
 }>;
 /**
  * Base campaign structure

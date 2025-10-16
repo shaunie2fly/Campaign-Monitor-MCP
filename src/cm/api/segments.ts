@@ -214,9 +214,7 @@ export async function removeSubscribersFromSegment(segmentId: string, input: {
     EmailAddresses: subscriberEmails,
   };
 
-  const response = await campaignMonitorClient.delete(`/segments/${segmentId}/members.json`, {
-    body: JSON.stringify(requestData),
-  });
+  const response = await campaignMonitorClient.delete(`/segments/${segmentId}/members.json`, requestData);
   const data = campaignMonitorClient.handleResponse(response);
 
   return data;

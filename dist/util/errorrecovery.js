@@ -235,8 +235,8 @@ export class RetryStrategy {
                 const delayMs = this.calculateDelay(attempt - 1, baseDelayMs, maxDelayMs, jitterFactor);
                 // Log retry
                 this.logger.warn('Retrying operation after error', {
-                    error: lastError,
                     context: {
+                        error: lastError,
                         ...context,
                         attempt,
                         maxRetries,

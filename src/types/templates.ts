@@ -40,7 +40,7 @@ export const CreateTemplateInputSchema = z.object({
  * Template creation output schema
  */
 export const CreateTemplateOutputSchema = z.object({
-  templateId: z.string(),
+  TemplateID: z.string(),
 });
 
 /**
@@ -58,7 +58,7 @@ export const UpdateTemplateInputSchema = z.object({
  * Template update output schema
  */
 export const UpdateTemplateOutputSchema = z.object({
-  templateId: z.string(),
+  TemplateID: z.string(),
 });
 
 /**
@@ -105,6 +105,41 @@ export const ValidateTemplateOutputSchema = z.object({
   ValidationResults: TemplateValidationResultSchema,
 });
 
+/**
+ * Template preview output schema (uses PreviewURL from template details)
+ */
+export const TemplatePreviewOutputSchema = z.object({
+  PreviewURL: z.string().url(),
+});
+
+/**
+ * Template screenshot output schema (uses ScreenshotURL from template details)
+ */
+export const TemplateScreenshotOutputSchema = z.object({
+  ScreenshotURL: z.string().url(),
+});
+
+/**
+ * Template clone output schema (empty response - HTTP 202)
+ */
+export const TemplateCloneOutputSchema = z.object({
+  success: z.boolean(),
+});
+
+/**
+ * Template name update output schema (empty response - HTTP 200)
+ */
+export const TemplateNameUpdateOutputSchema = z.object({
+  success: z.boolean(),
+});
+
+/**
+ * Template content update output schema (empty response - HTTP 200)
+ */
+export const TemplateContentUpdateOutputSchema = z.object({
+  success: z.boolean(),
+});
+
 // Export types for TypeScript
 export type Template = z.infer<typeof TemplateSchema>;
 export type TemplateDetails = z.infer<typeof TemplateDetailsOutputSchema>;
@@ -117,3 +152,8 @@ export type TemplateContentVariables = z.infer<typeof TemplateContentVariablesOu
 export type ValidateTemplateInput = z.infer<typeof ValidateTemplateInputSchema>;
 export type TemplateValidationResult = z.infer<typeof TemplateValidationResultSchema>;
 export type ValidateTemplateOutput = z.infer<typeof ValidateTemplateOutputSchema>;
+export type TemplatePreviewOutput = z.infer<typeof TemplatePreviewOutputSchema>;
+export type TemplateScreenshotOutput = z.infer<typeof TemplateScreenshotOutputSchema>;
+export type TemplateCloneOutput = z.infer<typeof TemplateCloneOutputSchema>;
+export type TemplateNameUpdateOutput = z.infer<typeof TemplateNameUpdateOutputSchema>;
+export type TemplateContentUpdateOutput = z.infer<typeof TemplateContentUpdateOutputSchema>;

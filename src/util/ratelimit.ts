@@ -193,7 +193,7 @@ export class SlidingWindowRateLimiter {
       this.requests.push(now);
     }
 
-    const oldestRequest = this.requests.length > 0 ? this.requests[0] : now;
+    const oldestRequest = this.requests.length > 0 ? this.requests[0]! : now;
     const resetTimeMs = oldestRequest + this.config.windowMs;
 
     const result: RateLimitResult = {

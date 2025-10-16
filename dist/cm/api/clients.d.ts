@@ -26,6 +26,7 @@ export declare function getClientLists(input: {
     }[];
     numberOfPages: number;
     numberOfResults: number;
+    page?: number | undefined;
 }>;
 /**
  * Get all segments for a specific client
@@ -43,6 +44,7 @@ export declare function getClientSegments(input: {
         ActiveSubscribers: number;
         SegmentID: string;
     }[];
+    page?: number | undefined;
 }>;
 /**
  * Get all templates for a specific client
@@ -60,6 +62,7 @@ export declare function getClientTemplates(input: {
         PreviewURL: string;
         ScreenshotURL: string;
     }[];
+    page?: number | undefined;
 }>;
 /**
  * Get all draft campaigns for a specific client

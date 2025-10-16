@@ -41,8 +41,8 @@ export class CampaignMonitorClient {
             });
             if (result.success) {
                 // Log successful response
-                console.log(`[API] ${method} ${path} - Success (${result.data?.attempts || 1} attempts)`);
-                return result.data;
+                console.log(`[API] ${method} ${path} - Success (${result.attempts} attempts)`);
+                return result.response;
             }
             else {
                 // Log error response
@@ -80,8 +80,8 @@ export class CampaignMonitorClient {
     /**
      * DELETE request
      */
-    async delete(path, options = {}) {
-        return this.makeRequest('DELETE', path, undefined, options);
+    async delete(path, data, options = {}) {
+        return this.makeRequest('DELETE', path, data, options);
     }
     /**
      * Build query string from parameters

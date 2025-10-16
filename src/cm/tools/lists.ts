@@ -20,7 +20,7 @@ import {
   CreateListInputSchema,
   ListDetailsOutputSchema,
   UpdateListInputSchema,
-  ListSubscribersOutputSchema,
+  PagedSubscribersResponseSchema,
   AddSubscribersInputSchema,
   UnsubscribeSubscribersInputSchema,
   ValidateEmailsInputSchema
@@ -34,18 +34,28 @@ export function getListTools() {
   return {
     'cm.create_list': {
       description: 'Create a new email list',
-      inputSchema: CreateListInputSchema,
+      inputSchema: z.object({
+        clientId: z.string().min(1, 'Client ID is required'),
+        name: z.string().min(1, 'List name is required').max(100),
+        unsubscribeSetting: z.enum(['AllClientLists', 'ThisListOnly']).optional(),
+        confirmationSuccessPage: z.string().url().optional(),
+      }),
       handler: async (request: any) => {
         const childLogger = logger.createChild();
 
         try {
-          const validatedInput = CreateListInputSchema.parse(request.params);
+          const validatedInput = CreateListInputSchema.parse(request.params) as {
+            clientId: string;
+            name: string;
+            unsubscribeSetting?: 'AllClientLists' | 'ThisListOnly';
+            confirmationSuccessPage?: string;
+          };
           const result = await createList(validatedInput);
 
           childLogger.info('Successfully created list', {
             context: {
               listId: result.ListID,
-              listName: result.Name,
+              listName: validatedInput.name,
               clientId: validatedInput.clientId,
             },
           });
@@ -54,7 +64,7 @@ export function getListTools() {
             content: [
               {
                 type: 'text',
-                text: `List "${result.Name}" created successfully with ID: ${result.ListID}`,
+                text: `List "${validatedInput.name}" created successfully with ID: ${result.ListID}`,
               },
               {
                 type: 'resource',
@@ -151,12 +161,12 @@ export function getListTools() {
 
         try {
           const validatedInput = UpdateListInputSchema.parse(request.params);
-          const result = await updateList(validatedInput);
+          const result = await updateList(validatedInput.listId, validatedInput);
 
           childLogger.info('Successfully updated list', {
             context: {
               listId: validatedInput.listId,
-              listName: result.Name,
+              listName: validatedInput.name,
             },
           });
 
@@ -164,7 +174,7 @@ export function getListTools() {
             content: [
               {
                 type: 'text',
-                text: `List "${result.Name}" updated successfully`,
+                text: `List "${validatedInput.name}" updated successfully`,
               },
               {
                 type: 'resource',
@@ -251,8 +261,9 @@ export function getListTools() {
         pagesize: z.number().min(1).max(1000).optional(),
         orderfield: z.enum(['email', 'name', 'date']).optional(),
         orderdirection: z.enum(['asc', 'desc']).optional(),
-        addedAfter: z.string().optional(),
-        addedBefore: z.string().optional(),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        includetrackingpreference: z.boolean().optional(),
+        includesmspreference: z.boolean().optional(),
       }),
       handler: async (request: any) => {
         const childLogger = logger.createChild();
@@ -264,8 +275,9 @@ export function getListTools() {
             pagesize = 1000,
             orderfield = 'date',
             orderdirection = 'desc',
-            addedAfter,
-            addedBefore
+            date,
+            includetrackingpreference = false,
+            includesmspreference = false
           } = request.params;
 
           const result = await getActiveSubscribers({
@@ -274,15 +286,16 @@ export function getListTools() {
             pagesize,
             orderfield,
             orderdirection,
-            addedAfter,
-            addedBefore
+            date,
+            includetrackingpreference,
+            includesmspreference
           });
 
           childLogger.info('Successfully retrieved active subscribers', {
             context: {
               listId,
-              subscriberCount: result.subscribers.length,
-              pageNumber: result.numberOfPages > 1 ? `${page}/${result.numberOfPages}` : '1/1',
+              subscriberCount: result.Results.length,
+              pageNumber: result.NumberOfPages > 1 ? `${page}/${result.NumberOfPages}` : '1/1',
             },
           });
 
@@ -290,12 +303,12 @@ export function getListTools() {
             content: [
               {
                 type: 'text',
-                text: `Found ${result.subscribers.length} active subscribers for list ${listId}`,
+                text: `Found ${result.Results.length} active subscribers for list ${listId}`,
               },
               {
                 type: 'resource',
                 resource: {
-                  uri: 'data:text/plain;charset=utf-8,Active Subscribers: ' + JSON.stringify(result.subscribers, null, 2),
+                  uri: 'data:text/plain;charset=utf-8,Active Subscribers: ' + JSON.stringify(result.Results, null, 2),
                   mimeType: 'text/plain',
                 },
               },
@@ -330,8 +343,9 @@ export function getListTools() {
         pagesize: z.number().min(1).max(1000).optional(),
         orderfield: z.enum(['email', 'name', 'date']).optional(),
         orderdirection: z.enum(['asc', 'desc']).optional(),
-        unsubscribedAfter: z.string().optional(),
-        unsubscribedBefore: z.string().optional(),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        includetrackingpreference: z.boolean().optional(),
+        includesmspreference: z.boolean().optional(),
       }),
       handler: async (request: any) => {
         const childLogger = logger.createChild();
@@ -343,8 +357,9 @@ export function getListTools() {
             pagesize = 1000,
             orderfield = 'date',
             orderdirection = 'desc',
-            unsubscribedAfter,
-            unsubscribedBefore
+            date,
+            includetrackingpreference = false,
+            includesmspreference = false
           } = request.params;
 
           const result = await getUnsubscribedSubscribers({
@@ -353,15 +368,16 @@ export function getListTools() {
             pagesize,
             orderfield,
             orderdirection,
-            unsubscribedAfter,
-            unsubscribedBefore
+            date,
+            includetrackingpreference,
+            includesmspreference
           });
 
           childLogger.info('Successfully retrieved unsubscribed subscribers', {
             context: {
               listId,
-              subscriberCount: result.subscribers.length,
-              pageNumber: result.numberOfPages > 1 ? `${page}/${result.numberOfPages}` : '1/1',
+              subscriberCount: result.Results.length,
+              pageNumber: result.NumberOfPages > 1 ? `${page}/${result.NumberOfPages}` : '1/1',
             },
           });
 
@@ -369,12 +385,12 @@ export function getListTools() {
             content: [
               {
                 type: 'text',
-                text: `Found ${result.subscribers.length} unsubscribed subscribers for list ${listId}`,
+                text: `Found ${result.Results.length} unsubscribed subscribers for list ${listId}`,
               },
               {
                 type: 'resource',
                 resource: {
-                  uri: 'data:text/plain;charset=utf-8,Unsubscribed Subscribers: ' + JSON.stringify(result.subscribers, null, 2),
+                  uri: 'data:text/plain;charset=utf-8,Unsubscribed Subscribers: ' + JSON.stringify(result.Results, null, 2),
                   mimeType: 'text/plain',
                 },
               },
@@ -409,8 +425,9 @@ export function getListTools() {
         pagesize: z.number().min(1).max(1000).optional(),
         orderfield: z.enum(['email', 'name', 'date']).optional(),
         orderdirection: z.enum(['asc', 'desc']).optional(),
-        bouncedAfter: z.string().optional(),
-        bouncedBefore: z.string().optional(),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        includetrackingpreference: z.boolean().optional(),
+        includesmspreference: z.boolean().optional(),
       }),
       handler: async (request: any) => {
         const childLogger = logger.createChild();
@@ -422,8 +439,9 @@ export function getListTools() {
             pagesize = 1000,
             orderfield = 'date',
             orderdirection = 'desc',
-            bouncedAfter,
-            bouncedBefore
+            date,
+            includetrackingpreference = false,
+            includesmspreference = false
           } = request.params;
 
           const result = await getBouncedSubscribers({
@@ -432,15 +450,16 @@ export function getListTools() {
             pagesize,
             orderfield,
             orderdirection,
-            bouncedAfter,
-            bouncedBefore
+            date,
+            includetrackingpreference,
+            includesmspreference
           });
 
           childLogger.info('Successfully retrieved bounced subscribers', {
             context: {
               listId,
-              subscriberCount: result.subscribers.length,
-              pageNumber: result.numberOfPages > 1 ? `${page}/${result.numberOfPages}` : '1/1',
+              subscriberCount: result.Results.length,
+              pageNumber: result.NumberOfPages > 1 ? `${page}/${result.NumberOfPages}` : '1/1',
             },
           });
 
@@ -448,12 +467,12 @@ export function getListTools() {
             content: [
               {
                 type: 'text',
-                text: `Found ${result.subscribers.length} bounced subscribers for list ${listId}`,
+                text: `Found ${result.Results.length} bounced subscribers for list ${listId}`,
               },
               {
                 type: 'resource',
                 resource: {
-                  uri: 'data:text/plain;charset=utf-8,Bounced Subscribers: ' + JSON.stringify(result.subscribers, null, 2),
+                  uri: 'data:text/plain;charset=utf-8,Bounced Subscribers: ' + JSON.stringify(result.Results, null, 2),
                   mimeType: 'text/plain',
                 },
               },
@@ -482,20 +501,44 @@ export function getListTools() {
 
     'cm.add_subscribers': {
       description: 'Add new subscribers to a list',
-      inputSchema: AddSubscribersInputSchema,
+      inputSchema: z.object({
+        listId: z.string().min(1, 'List ID is required'),
+        Subscribers: z.array(z.object({
+          EmailAddress: z.string().email(),
+          Name: z.string().optional(),
+          MobileNumber: z.string().optional(),
+          CustomFields: z.array(z.object({
+            Key: z.string(),
+            Value: z.string(),
+            Clear: z.boolean().optional(),
+          })).optional(),
+          ConsentToTrack: z.enum(['Yes', 'No', 'Unchanged']).optional(),
+          ConsentToSendSms: z.enum(['Yes', 'No', 'Unchanged']).optional(),
+        })),
+        Resubscribe: z.boolean().optional().default(false),
+        QueueSubscriptionBasedAutoResponders: z.boolean().optional().default(false),
+        RestartSubscriptionBasedAutoresponders: z.boolean().optional().default(false),
+      }),
       handler: async (request: any) => {
         const childLogger = logger.createChild();
 
         try {
-          const validatedInput = AddSubscribersInputSchema.parse(request.params);
-          const result = await addSubscribers(validatedInput);
+          const { listId, ...subscriberData } = request.params;
+          const result = await addSubscribers({ listId, ...subscriberData });
 
-          childLogger.info('Successfully added subscribers', {
+          const isSuccess = result && !('Code' in result);
+          const successResult = result as any;
+          const failureResult = result as any;
+          const totalAdded = isSuccess ? successResult.TotalUniqueEmailsSubmitted : failureResult.ResultData?.TotalUniqueEmailsSubmitted || 0;
+          const duplicates = isSuccess ? successResult.DuplicateEmailsInSubmission : failureResult.ResultData?.DuplicateEmailsInSubmission || [];
+
+          childLogger.info('Processed subscriber import', {
             context: {
-              listId: validatedInput.listId,
-              subscribersAdded: validatedInput.subscribers.length,
-              totalAdded: result.TotalUniqueEmailSubmitted,
-              duplicates: result.DuplicateEmailsInSubmission,
+              listId,
+              subscribersAdded: subscriberData.Subscribers.length,
+              totalAdded,
+              duplicates: Array.isArray(duplicates) ? duplicates.length : 0,
+              success: isSuccess,
             },
           });
 
@@ -503,12 +546,12 @@ export function getListTools() {
             content: [
               {
                 type: 'text',
-                text: `Added ${result.TotalUniqueEmailSubmitted} subscribers to list ${validatedInput.listId}`,
+                text: `Processed ${totalAdded} subscribers for list ${listId}${Array.isArray(duplicates) && duplicates.length > 0 ? ` (${duplicates.length} duplicates found)` : ''}`,
               },
               {
                 type: 'resource',
                 resource: {
-                  uri: 'data:text/plain;charset=utf-8,Add Result: ' + JSON.stringify(result, null, 2),
+                  uri: 'data:text/plain;charset=utf-8,Import Result: ' + JSON.stringify(result, null, 2),
                   mimeType: 'text/plain',
                 },
               },
@@ -538,18 +581,21 @@ export function getListTools() {
 
     'cm.unsubscribe_subscribers': {
       description: 'Unsubscribe subscribers from a list',
-      inputSchema: UnsubscribeSubscribersInputSchema,
+      inputSchema: z.object({
+        listId: z.string().min(1, 'List ID is required'),
+        emailAddress: z.string().email(),
+      }),
       handler: async (request: any) => {
         const childLogger = logger.createChild();
 
         try {
-          const validatedInput = UnsubscribeSubscribersInputSchema.parse(request.params);
-          const result = await unsubscribeSubscribers(validatedInput);
+          const { listId, emailAddress } = request.params;
+          const result = await unsubscribeSubscribers({ listId, emailAddress });
 
-          childLogger.info('Successfully unsubscribed subscribers', {
+          childLogger.info('Successfully unsubscribed subscriber', {
             context: {
-              listId: validatedInput.listId,
-              unsubscribedEmails: result.UnsubscribedEmails.length,
+              listId,
+              emailAddress,
             },
           });
 
@@ -557,7 +603,7 @@ export function getListTools() {
             content: [
               {
                 type: 'text',
-                text: `Unsubscribed ${result.UnsubscribedEmails.length} subscribers from list ${validatedInput.listId}`,
+                text: `Successfully unsubscribed ${emailAddress} from list ${listId}`,
               },
               {
                 type: 'resource',
@@ -592,37 +638,50 @@ export function getListTools() {
 
     'cm.validate_emails': {
       description: 'Validate email addresses without adding to a list',
-      inputSchema: ValidateEmailsInputSchema,
+      inputSchema: z.object({
+        emailAddresses: z.array(z.string().email()),
+      }),
       handler: async (request: any) => {
         const childLogger = logger.createChild();
 
         try {
-          const validatedInput = ValidateEmailsInputSchema.parse(request.params);
-          const result = await validateEmailAddresses(validatedInput);
+          try {
+            const { emailAddresses } = request.params;
+            const result = await validateEmailAddresses({ emailAddresses });
 
-          childLogger.info('Successfully validated email addresses', {
-            context: {
-              emailCount: validatedInput.emailAddresses.length,
-              validEmails: result.Results.filter((r: any) => r.Status === 'Valid').length,
-              invalidEmails: result.Results.filter((r: any) => r.Status === 'Invalid').length,
-            },
-          });
-
-          return {
-            content: [
-              {
-                type: 'text',
-                text: `Validated ${validatedInput.emailAddresses.length} email addresses`,
+            childLogger.info('Successfully validated email addresses', {
+              context: {
+                emailCount: emailAddresses.length,
               },
-              {
-                type: 'resource',
-                resource: {
-                  uri: 'data:text/plain;charset=utf-8,Validation Results: ' + JSON.stringify(result, null, 2),
-                  mimeType: 'text/plain',
+            });
+
+            return {
+              content: [
+                {
+                  type: 'text',
+                  text: `Validated ${emailAddresses.length} email addresses`,
                 },
-              },
-            ],
-          };
+                {
+                  type: 'resource',
+                  resource: {
+                    uri: 'data:text/plain;charset=utf-8,Validation Results: ' + JSON.stringify(result, null, 2),
+                    mimeType: 'text/plain',
+                  },
+                },
+              ],
+            };
+          } catch (error) {
+            // Handle the case where email validation is not available
+            return {
+              content: [
+                {
+                  type: 'text',
+                  text: `Email validation is not available as a native Campaign Monitor API endpoint. Please use a third-party email validation service.`,
+                },
+              ],
+              isError: true,
+            };
+          }
         } catch (error) {
           childLogger.error('Failed to validate email addresses', {
             error: error instanceof Error ? error : new Error(String(error)),

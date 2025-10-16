@@ -246,7 +246,7 @@ export class Logger {
     headers?: Record<string, string>;
     body?: unknown;
   } = {}): void {
-    const context = {
+    const context: Record<string, any> = {
       method,
       endpoint,
       headers: options.headers ? this.sanitizeContext(options.headers) : undefined,
@@ -285,11 +285,11 @@ export class Logger {
     }
 
     const message = `${method} ${endpoint} - ${status}`;
-    const metrics = {
+    const metrics: Record<string, number> = {
       httpStatus: status,
-      responseSize: options.responseSize,
-      duration: options.duration,
-      attempts: options.attempts,
+      responseSize: options.responseSize || 0,
+      duration: options.duration || 0,
+      attempts: options.attempts || 1,
     };
 
     const entry = this.createLogEntry(level, message, {
@@ -347,7 +347,7 @@ export class Logger {
 
     const message = `Tool: ${toolName} - ${options.success === false ? 'Failed' : 'Success'}`;
 
-    const context = {
+    const context: Record<string, any> = {
       toolName,
       inputType: typeof input,
       outputType: typeof output,
@@ -361,8 +361,8 @@ export class Logger {
       context.outputSize = JSON.stringify(output).length;
     }
 
-    const metrics = {
-      duration: options.duration,
+    const metrics: Record<string, number> = {
+      duration: options.duration || 0,
     };
 
     const entry = this.createLogEntry(level, message, {
@@ -501,7 +501,7 @@ export class ChildLogger {
     });
   }
 
-  get correlationId(): string {
+  getId(): string {
     return this.correlationId;
   }
 }

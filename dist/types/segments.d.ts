@@ -23,6 +23,78 @@ export declare const SegmentSchema: z.ZodObject<{
     SegmentID: string;
 }>;
 /**
+ * Client segments input schema
+ */
+export declare const ClientSegmentsInputSchema: z.ZodObject<{
+    clientId: z.ZodString;
+    page: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
+    pagesize: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
+}, "strip", z.ZodTypeAny, {
+    page: number;
+    pagesize: number;
+    clientId: string;
+}, {
+    clientId: string;
+    page?: number | undefined;
+    pagesize?: number | undefined;
+}>;
+/**
+ * Client segments output schema
+ */
+export declare const ClientSegmentsOutputSchema: z.ZodObject<{
+    Results: z.ZodArray<z.ZodObject<{
+        SegmentID: z.ZodString;
+        Name: z.ZodString;
+        ActiveSubscribers: z.ZodNumber;
+        ListID: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        Name: string;
+        ListID: string;
+        ActiveSubscribers: number;
+        SegmentID: string;
+    }, {
+        Name: string;
+        ListID: string;
+        ActiveSubscribers: number;
+        SegmentID: string;
+    }>, "many">;
+    ResultsOrderedBy: z.ZodString;
+    OrderDirection: z.ZodString;
+    PageNumber: z.ZodNumber;
+    PageSize: z.ZodNumber;
+    RecordsOnThisPage: z.ZodNumber;
+    TotalNumberOfRecords: z.ZodNumber;
+    NumberOfPages: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    Results: {
+        Name: string;
+        ListID: string;
+        ActiveSubscribers: number;
+        SegmentID: string;
+    }[];
+    ResultsOrderedBy: string;
+    OrderDirection: string;
+    PageNumber: number;
+    PageSize: number;
+    RecordsOnThisPage: number;
+    TotalNumberOfRecords: number;
+    NumberOfPages: number;
+}, {
+    Results: {
+        Name: string;
+        ListID: string;
+        ActiveSubscribers: number;
+        SegmentID: string;
+    }[];
+    ResultsOrderedBy: string;
+    OrderDirection: string;
+    PageNumber: number;
+    PageSize: number;
+    RecordsOnThisPage: number;
+    TotalNumberOfRecords: number;
+    NumberOfPages: number;
+}>;
+/**
  * Segment rules schema
  */
 export declare const SegmentRuleSchema: z.ZodObject<{
@@ -327,6 +399,8 @@ export declare const SegmentActivityOutputSchema: z.ZodObject<{
     UniqueOpens: number;
 }>;
 export type Segment = z.infer<typeof SegmentSchema>;
+export type ClientSegmentsInput = z.infer<typeof ClientSegmentsInputSchema>;
+export type ClientSegmentsOutput = z.infer<typeof ClientSegmentsOutputSchema>;
 export type SegmentRule = z.infer<typeof SegmentRuleSchema>;
 export type CreateSegmentInput = z.infer<typeof CreateSegmentInputSchema>;
 export type CreateSegmentOutput = z.infer<typeof CreateSegmentOutputSchema>;

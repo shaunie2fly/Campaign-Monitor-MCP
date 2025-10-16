@@ -426,7 +426,7 @@ export class IdempotencyHelper {
                 const errorMessage = error instanceof Error ? error.message : 'Unknown error';
                 // Mark as failed
                 const idempotencyResult = await idempotencyManager.checkIdempotency(operation, params, idempotencyKey, ttlMs);
-                idempotencyManager.markAsFailed(idempotencyResult.record.key, error);
+                idempotencyManager.markAsFailed(idempotencyResult.record.key, error instanceof Error ? error : new Error(String(error)));
                 logger.error('Operation failed with idempotency', {
                     error: error instanceof Error ? error : new Error(errorMessage),
                     context: {

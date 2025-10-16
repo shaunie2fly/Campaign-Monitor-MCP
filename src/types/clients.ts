@@ -98,6 +98,7 @@ export const ClientListsOutputSchema = z.object({
   lists: z.array(ClientListSchema),
   numberOfPages: z.number(),
   numberOfResults: z.number(),
+  page: z.number().optional(),
 });
 
 /**
@@ -114,6 +115,7 @@ export const ClientSegmentsOutputSchema = z.object({
   segments: z.array(ClientSegmentSchema),
   numberOfPages: z.number(),
   numberOfResults: z.number(),
+  page: z.number().optional(),
 });
 
 /**
@@ -130,6 +132,7 @@ export const ClientTemplatesOutputSchema = z.object({
   templates: z.array(ClientTemplateSchema),
   numberOfPages: z.number(),
   numberOfResults: z.number(),
+  page: z.number().optional(),
 });
 
 /**

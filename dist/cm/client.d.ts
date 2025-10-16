@@ -28,7 +28,7 @@ export declare class CampaignMonitorClient {
     /**
      * DELETE request
      */
-    delete<T>(path: string, options?: Omit<RequestInit, 'method' | 'body'>): Promise<HttpResponse<T>>;
+    delete<T>(path: string, data?: unknown, options?: Omit<RequestInit, 'method'>): Promise<HttpResponse<T>>;
     /**
      * Build query string from parameters
      */

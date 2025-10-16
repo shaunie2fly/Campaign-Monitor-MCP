@@ -407,7 +407,7 @@ export class IdempotencyManager {
   /**
    * Clean up expired records
    */
-  private cleanupExpiredRecords(): void {
+  public cleanupExpiredRecords(): void {
     const now = Date.now();
     const expiredKeys: string[] = [];
 
@@ -573,7 +573,7 @@ export class IdempotencyHelper {
 
         // Mark as failed
         const idempotencyResult = await idempotencyManager.checkIdempotency(operation, params, idempotencyKey, ttlMs);
-        idempotencyManager.markAsFailed(idempotencyResult.record.key, error);
+        idempotencyManager.markAsFailed(idempotencyResult.record.key, error instanceof Error ? error : new Error(String(error)));
 
         logger.error('Operation failed with idempotency', {
           error: error instanceof Error ? error : new Error(errorMessage),

@@ -30,10 +30,6 @@ export const FromNameSchema = z.string()
     .min(1, 'From name is required')
     .max(100, 'From name must be 100 characters or less');
 /**
- * Campaign creation input schema (alias)
- */
-export const CreateCampaignInputSchema = CreateCampaignDraftInputSchema;
-/**
  * Campaign creation input schema (from HTML)
  */
 export const CreateCampaignDraftInputSchema = z.object({
@@ -52,6 +48,10 @@ export const CreateCampaignDraftInputSchema = z.object({
     message: 'At least one listId or segmentId must be provided',
     path: ['listIds'],
 });
+/**
+ * Campaign creation input schema (alias)
+ */
+export const CreateCampaignInputSchema = CreateCampaignDraftInputSchema;
 /**
  * Template content schema (dynamic content replacement)
  */
@@ -79,17 +79,54 @@ export const CreateCampaignFromTemplateInputSchema = z.object({
  */
 export const CreateCampaignDraftOutputSchema = z.object({
     campaignId: z.string(),
+    CampaignID: z.string(),
+    Name: z.string(),
 });
 /**
  * Campaign creation output schema (alias for consistency)
  */
 export const CreateCampaignOutputSchema = CreateCampaignDraftOutputSchema;
 /**
+ * Campaign details output schema
+ */
+export const CampaignDetailsOutputSchema = z.object({
+    CampaignID: z.string(),
+    Name: z.string(),
+    Subject: z.string(),
+    FromName: z.string(),
+    FromEmail: z.string(),
+    ReplyTo: z.string().optional(),
+    CampaignStatus: z.string(),
+    SentDate: z.string().optional(),
+    ScheduledDate: z.string().optional(),
+    PreviewURL: z.string().optional(),
+    WebVersionURL: z.string().optional(),
+    Lists: z.array(z.unknown()).optional(),
+    Segments: z.array(z.unknown()).optional(),
+});
+/**
  * Recipients array validation (1-15 recipients)
  */
 export const RecipientsSchema = z.array(EmailSchema)
     .min(1, 'At least one recipient is required')
     .max(15, 'Maximum 15 recipients allowed');
+/**
+ * Campaign preview input schema
+ */
+export const SendCampaignPreviewInputSchema = z.object({
+    campaignId: z.string().min(1, 'Campaign ID is required'),
+    recipients: RecipientsSchema,
+});
+/**
+ * Update campaign input schema
+ */
+export const UpdateCampaignInputSchema = z.object({
+    name: CampaignNameSchema.optional(),
+    subject: SubjectSchema.optional(),
+    fromName: FromNameSchema.optional(),
+    fromEmail: EmailSchema.optional(),
+    replyTo: EmailSchema.optional(),
+});
 /**
  * Campaign preview input schema
  */
@@ -103,6 +140,7 @@ export const PreviewCampaignInputSchema = z.object({
 export const PreviewCampaignOutputSchema = z.object({
     success: z.boolean(),
     message: z.string(),
+    previewRecipients: z.array(z.string()).optional(),
 });
 /**
  * Send date validation schema
@@ -127,6 +165,7 @@ export const SendCampaignOutputSchema = z.object({
     success: z.boolean(),
     scheduledDate: z.string().optional(),
     message: z.string(),
+    ConfirmationEmail: z.string().optional(),
 });
 /**
  * Campaign unschedule input schema
@@ -235,5 +274,9 @@ export const CampaignSummaryOutputSchema = z.object({
     webVersionURL: z.string().url(),
     worldviewURL: z.string().url(),
     spamComplaints: z.number(),
+    // Campaign Monitor API field names
+    Recipients: z.number(),
+    TotalOpened: z.number(),
+    Clicks: z.number(),
 });
 //# sourceMappingURL=campaigns.js.map

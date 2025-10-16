@@ -30,5 +30,4 @@ export declare class CampaignMonitorMCPServer {
      */
     get isServerShuttingDown(): boolean;
 }
-export { CampaignMonitorMCPServer };
 //# sourceMappingURL=server.d.ts.map

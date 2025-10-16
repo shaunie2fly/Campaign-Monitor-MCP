@@ -343,8 +343,8 @@ export class RetryStrategy {
 
         // Log retry
         this.logger.warn('Retrying operation after error', {
-          error: lastError,
           context: {
+            error: lastError,
             ...context,
             attempt,
             maxRetries,
@@ -370,7 +370,7 @@ export class RetryStrategy {
   /**
    * Check if error should be retried
    */
-  private shouldRetry(
+  public shouldRetry(
     error: Error,
     attempt: number,
     customCondition?: (error: Error, attempt: number) => boolean

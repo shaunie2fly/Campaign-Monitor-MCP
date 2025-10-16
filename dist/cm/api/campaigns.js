@@ -3,7 +3,7 @@
  * Handles all campaign-related API operations
  */
 import { campaignMonitorClient } from '../client.js';
-import { CreateCampaignDraftInputSchema, CreateCampaignDraftOutputSchema, CreateCampaignFromTemplateInputSchema, PreviewCampaignInputSchema, PreviewCampaignOutputSchema, SendCampaignInputSchema, SendCampaignOutputSchema, UnscheduleCampaignInputSchema, UnscheduleCampaignOutputSchema, DeleteCampaignInputSchema, DeleteCampaignOutputSchema, CampaignSummaryInputSchema, CampaignSummaryOutputSchema, CampaignActivityInputSchema, CampaignOpensOutputSchema, CampaignClicksOutputSchema, CampaignBouncesOutputSchema } from '../../types/campaigns.js';
+import { CreateCampaignDraftInputSchema, CreateCampaignDraftOutputSchema, CreateCampaignFromTemplateInputSchema, PreviewCampaignInputSchema, PreviewCampaignOutputSchema, SendCampaignInputSchema, SendCampaignOutputSchema, UnscheduleCampaignInputSchema, UnscheduleCampaignOutputSchema, DeleteCampaignInputSchema, DeleteCampaignOutputSchema, CampaignDetailsOutputSchema, CampaignSummaryInputSchema, CampaignSummaryOutputSchema, CampaignActivityInputSchema, CampaignOpensOutputSchema, CampaignClicksOutputSchema, CampaignBouncesOutputSchema, } from '../../types/campaigns.js';
 /**
  * Create a new draft campaign from HTML content
  */
@@ -72,7 +72,7 @@ export async function sendPreview(input) {
 export async function getCampaignDetails(campaignId) {
     const response = await campaignMonitorClient.get(`/campaigns/${campaignId}.json`);
     const data = campaignMonitorClient.handleResponse(response);
-    return data;
+    return CampaignDetailsOutputSchema.parse(data);
 }
 /**
  * Update campaign details
@@ -80,7 +80,7 @@ export async function getCampaignDetails(campaignId) {
 export async function updateCampaign(campaignId, updates) {
     const response = await campaignMonitorClient.put(`/campaigns/${campaignId}.json`, updates);
     const data = campaignMonitorClient.handleResponse(response);
-    return data;
+    return CampaignDetailsOutputSchema.parse(data);
 }
 /**
  * Send test preview emails for a campaign

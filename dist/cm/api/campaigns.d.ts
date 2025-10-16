@@ -2,6 +2,7 @@
  * Campaign Monitor campaign API integration
  * Handles all campaign-related API operations
  */
+import { CampaignDetailsOutput } from '../../types/campaigns.js';
 /**
  * Create a new draft campaign from HTML content
  */
@@ -21,6 +22,8 @@ export declare function createCampaign(input: {
     segmentIds?: string[];
     inlineCss?: boolean;
 }): Promise<{
+    Name: string;
+    CampaignID: string;
     campaignId: string;
 }>;
 /**
@@ -39,6 +42,8 @@ export declare function createCampaignDraft(input: {
     segmentIds?: string[];
     inlineCss?: boolean;
 }): Promise<{
+    Name: string;
+    CampaignID: string;
     campaignId: string;
 }>;
 /**
@@ -56,6 +61,8 @@ export declare function createCampaignFromTemplate(input: {
     listIds?: string[];
     segmentIds?: string[];
 }): Promise<{
+    Name: string;
+    CampaignID: string;
     campaignId: string;
 }>;
 /**
@@ -67,11 +74,12 @@ export declare function sendPreview(input: {
 }): Promise<{
     success: boolean;
     message: string;
+    previewRecipients?: string[] | undefined;
 }>;
 /**
  * Get campaign details
  */
-export declare function getCampaignDetails(campaignId: string): Promise<unknown>;
+export declare function getCampaignDetails(campaignId: string): Promise<CampaignDetailsOutput>;
 /**
  * Update campaign details
  */
@@ -81,7 +89,7 @@ export declare function updateCampaign(campaignId: string, updates: {
     fromName?: string;
     fromEmail?: string;
     replyTo?: string;
-}): Promise<unknown>;
+}): Promise<CampaignDetailsOutput>;
 /**
  * Send test preview emails for a campaign
  */
@@ -91,6 +99,7 @@ export declare function previewCampaign(input: {
 }): Promise<{
     success: boolean;
     message: string;
+    previewRecipients?: string[] | undefined;
 }>;
 /**
  * Send campaign immediately or schedule for future delivery
@@ -103,6 +112,7 @@ export declare function sendCampaign(input: {
     success: boolean;
     message: string;
     scheduledDate?: string | undefined;
+    ConfirmationEmail?: string | undefined;
 }>;
 /**
  * Remove scheduled campaign from queue
@@ -140,6 +150,9 @@ export declare function getCampaignSummary(input: {
     webVersionURL: string;
     worldviewURL: string;
     spamComplaints: number;
+    Recipients: number;
+    TotalOpened: number;
+    Clicks: number;
 }>;
 /**
  * Get detailed open activity for a campaign

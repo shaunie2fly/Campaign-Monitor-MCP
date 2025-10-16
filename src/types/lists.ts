@@ -11,7 +11,7 @@ import { z } from 'zod';
 export const ListSchema = z.object({
   ListID: z.string(),
   Name: z.string(),
-  ActiveSubscribers: z.number(),
+  TotalActiveSubscribers: z.number(),
 });
 
 /**
@@ -20,7 +20,7 @@ export const ListSchema = z.object({
 export const CreateListInputSchema = z.object({
   clientId: z.string().min(1, 'Client ID is required'),
   name: z.string().min(1, 'List name is required').max(100),
-  unsubscribeSetting: z.enum(['AllClientLists', 'ThisListOnly']),
+  unsubscribeSetting: z.enum(['AllClientLists', 'ThisListOnly']).optional(),
   confirmationSuccessPage: z.string().url().optional(),
 });
 
@@ -28,7 +28,7 @@ export const CreateListInputSchema = z.object({
  * List creation output schema
  */
 export const CreateListOutputSchema = z.object({
-  listId: z.string(),
+  ListID: z.string(),
 });
 
 /**
@@ -79,35 +79,125 @@ export const ListSubscribersInputSchema = z.object({
   orderfield: z.enum(['email', 'name', 'date']).optional().default('date'),
   orderdirection: z.enum(['asc', 'desc']).optional().default('desc'),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  addedSince: z.string().optional(),
+  includetrackingpreference: z.boolean().optional().default(false),
+  includesmspreference: z.boolean().optional().default(false),
 });
 
 /**
- * Subscriber schema
+ * Subscriber record schema (from API documentation)
  */
-export const SubscriberSchema = z.object({
-  EmailAddress: z.string().email(),
+export const SubscriberRecordSchema = z.object({
+  EmailAddress: z.string(),
   Name: z.string().optional(),
+  MobileNumber: z.string().optional(),
+  ListJoinedDate: z.string(),
   Date: z.string(),
-  State: z.enum(['Active', 'Unsubscribed', 'Bounced', 'Deleted']),
+  State: z.enum(['Active', 'Unconfirmed', 'Unsubscribed', 'Bounced', 'Deleted']),
   CustomFields: z.array(z.object({
     Key: z.string(),
-    Value: z.union([z.string(), z.number(), z.boolean()]),
+    Value: z.string(),
+    Clear: z.boolean().optional(),
   })).optional(),
+  ReadsEmailWith: z.string().optional(),
+  ConsentToTrack: z.enum(['Yes', 'No', '']).optional(),
+  ConsentToSendSms: z.enum(['Yes', 'No', 'Unchanged']).optional(),
 });
 
 /**
- * List subscribers output schema
+ * Paged subscribers response schema
  */
-export const ListSubscribersOutputSchema = z.object({
-  Results: z.array(SubscriberSchema),
-  ResultsOrderedBy: z.string(),
-  OrderDirection: z.string(),
+export const PagedSubscribersResponseSchema = z.object({
+  Results: z.array(SubscriberRecordSchema),
+  ResultsOrderedBy: z.enum(['email', 'name', 'date']),
+  OrderDirection: z.enum(['asc', 'desc']),
   PageNumber: z.number(),
   PageSize: z.number(),
   RecordsOnThisPage: z.number(),
   TotalNumberOfRecords: z.number(),
   NumberOfPages: z.number(),
+});
+
+/**
+ * Import subscribers request schema
+ */
+export const ImportSubscribersRequestSchema = z.object({
+  Subscribers: z.array(z.object({
+    EmailAddress: z.string(),
+    Name: z.string().optional(),
+    MobileNumber: z.string().optional(),
+    CustomFields: z.array(z.object({
+      Key: z.string(),
+      Value: z.string(),
+      Clear: z.boolean().optional(),
+    })).optional(),
+    ConsentToTrack: z.enum(['Yes', 'No', 'Unchanged']).optional(),
+    ConsentToSendSms: z.enum(['Yes', 'No', 'Unchanged']).optional(),
+  })),
+  Resubscribe: z.boolean().optional().default(false),
+  QueueSubscriptionBasedAutoResponders: z.boolean().optional().default(false),
+  RestartSubscriptionBasedAutoresponders: z.boolean().optional().default(false),
+});
+
+/**
+ * Import subscribers success response schema
+ */
+export const ImportSubscribersSuccessSchema = z.object({
+  FailureDetails: z.array(z.any()), // empty array on success
+  TotalUniqueEmailsSubmitted: z.number(),
+  TotalExistingSubscribers: z.number(),
+  TotalNewSubscribers: z.number(),
+  DuplicateEmailsInSubmission: z.array(z.string()),
+});
+
+/**
+ * Import subscribers failure response schema
+ */
+export const ImportSubscribersFailureSchema = z.object({
+  ResultData: z.object({
+    TotalUniqueEmailsSubmitted: z.number(),
+    TotalExistingSubscribers: z.number(),
+    TotalNewSubscribers: z.number(),
+    DuplicateEmailsInSubmission: z.array(z.string()),
+    FailureDetails: z.array(z.object({
+      EmailAddress: z.string(),
+      Code: z.number(),
+      Message: z.string(),
+    })),
+  }),
+  Code: z.number(),
+  Message: z.string(),
+});
+
+/**
+ * Update list input schema
+ */
+export const UpdateListInputSchema = z.object({
+  listId: z.string().min(1, 'List ID is required'),
+  name: z.string().min(1, 'List name is required').max(100).optional(),
+  unsubscribeSetting: z.enum(['AllClientLists', 'ThisListOnly']).optional(),
+  confirmationSuccessPage: z.string().url().optional(),
+});
+
+/**
+ * Add subscribers input schema
+ */
+export const AddSubscribersInputSchema = ImportSubscribersRequestSchema.extend({
+  listId: z.string().min(1, 'List ID is required'),
+});
+
+/**
+ * Unsubscribe subscribers input schema
+ */
+export const UnsubscribeSubscribersInputSchema = z.object({
+  listId: z.string().min(1, 'List ID is required'),
+  emailAddress: z.string().email(),
+});
+
+/**
+ * Validate emails input schema (placeholder - no native endpoint)
+ */
+export const ValidateEmailsInputSchema = z.object({
+  emailAddresses: z.array(z.string().email()),
 });
 
 // Export types for TypeScript
@@ -119,5 +209,18 @@ export type ListStats = z.infer<typeof ListStatsSchema>;
 export type CustomField = z.infer<typeof CustomFieldSchema>;
 export type ListCustomFields = z.infer<typeof ListCustomFieldsOutputSchema>;
 export type ListSubscribersInput = z.infer<typeof ListSubscribersInputSchema>;
-export type ListSubscribersOutput = z.infer<typeof ListSubscribersOutputSchema>;
-export type Subscriber = z.infer<typeof SubscriberSchema>;
+export type SubscriberRecord = z.infer<typeof SubscriberRecordSchema>;
+export type PagedSubscribersResponse = z.infer<typeof PagedSubscribersResponseSchema>;
+export type ImportSubscribersRequest = z.infer<typeof ImportSubscribersRequestSchema>;
+export type ImportSubscribersSuccess = z.infer<typeof ImportSubscribersSuccessSchema>;
+export type ImportSubscribersFailure = z.infer<typeof ImportSubscribersFailureSchema>;
+export type UpdateListInput = z.infer<typeof UpdateListInputSchema>;
+export type AddSubscribersInput = z.infer<typeof AddSubscribersInputSchema>;
+export type UnsubscribeSubscribersInput = z.infer<typeof UnsubscribeSubscribersInputSchema>;
+export type ValidateEmailsInput = z.infer<typeof ValidateEmailsInputSchema>;
+
+// Legacy exports for backward compatibility
+export const SubscriberSchema = SubscriberRecordSchema;
+export const ListSubscribersOutputSchema = PagedSubscribersResponseSchema;
+export type Subscriber = z.infer<typeof SubscriberRecordSchema>;
+export type ListSubscribersOutput = z.infer<typeof PagedSubscribersResponseSchema>;

@@ -198,9 +198,9 @@ export class Logger {
         const message = `${method} ${endpoint} - ${status}`;
         const metrics = {
             httpStatus: status,
-            responseSize: options.responseSize,
-            duration: options.duration,
-            attempts: options.attempts,
+            responseSize: options.responseSize || 0,
+            duration: options.duration || 0,
+            attempts: options.attempts || 1,
         };
         const entry = this.createLogEntry(level, message, {
             correlationId: options.correlationId,
@@ -251,7 +251,7 @@ export class Logger {
             context.outputSize = JSON.stringify(output).length;
         }
         const metrics = {
-            duration: options.duration,
+            duration: options.duration || 0,
         };
         const entry = this.createLogEntry(level, message, {
             correlationId: options.correlationId,
@@ -348,7 +348,7 @@ export class ChildLogger {
             ...options,
         });
     }
-    get correlationId() {
+    getId() {
         return this.correlationId;
     }
 }

@@ -24,9 +24,9 @@ export declare const SubjectSchema: z.ZodString;
  */
 export declare const FromNameSchema: z.ZodString;
 /**
- * Campaign creation input schema (alias)
+ * Campaign creation input schema (from HTML)
  */
-export declare const CreateCampaignInputSchema: z.ZodEffects<z.ZodObject<{
+export declare const CreateCampaignDraftInputSchema: z.ZodEffects<z.ZodObject<{
     clientId: z.ZodString;
     name: z.ZodString;
     subject: z.ZodString;
@@ -88,9 +88,9 @@ export declare const CreateCampaignInputSchema: z.ZodEffects<z.ZodObject<{
     inlineCss?: boolean | undefined;
 }>;
 /**
- * Campaign creation input schema (from HTML)
+ * Campaign creation input schema (alias)
  */
-export declare const CreateCampaignDraftInputSchema: z.ZodEffects<z.ZodObject<{
+export declare const CreateCampaignInputSchema: z.ZodEffects<z.ZodObject<{
     clientId: z.ZodString;
     name: z.ZodString;
     subject: z.ZodString;
@@ -219,9 +219,15 @@ export declare const CreateCampaignFromTemplateInputSchema: z.ZodEffects<z.ZodOb
  */
 export declare const CreateCampaignDraftOutputSchema: z.ZodObject<{
     campaignId: z.ZodString;
+    CampaignID: z.ZodString;
+    Name: z.ZodString;
 }, "strip", z.ZodTypeAny, {
+    Name: string;
+    CampaignID: string;
     campaignId: string;
 }, {
+    Name: string;
+    CampaignID: string;
     campaignId: string;
 }>;
 /**
@@ -229,15 +235,102 @@ export declare const CreateCampaignDraftOutputSchema: z.ZodObject<{
  */
 export declare const CreateCampaignOutputSchema: z.ZodObject<{
     campaignId: z.ZodString;
+    CampaignID: z.ZodString;
+    Name: z.ZodString;
 }, "strip", z.ZodTypeAny, {
+    Name: string;
+    CampaignID: string;
     campaignId: string;
 }, {
+    Name: string;
+    CampaignID: string;
     campaignId: string;
+}>;
+/**
+ * Campaign details output schema
+ */
+export declare const CampaignDetailsOutputSchema: z.ZodObject<{
+    CampaignID: z.ZodString;
+    Name: z.ZodString;
+    Subject: z.ZodString;
+    FromName: z.ZodString;
+    FromEmail: z.ZodString;
+    ReplyTo: z.ZodOptional<z.ZodString>;
+    CampaignStatus: z.ZodString;
+    SentDate: z.ZodOptional<z.ZodString>;
+    ScheduledDate: z.ZodOptional<z.ZodString>;
+    PreviewURL: z.ZodOptional<z.ZodString>;
+    WebVersionURL: z.ZodOptional<z.ZodString>;
+    Lists: z.ZodOptional<z.ZodArray<z.ZodUnknown, "many">>;
+    Segments: z.ZodOptional<z.ZodArray<z.ZodUnknown, "many">>;
+}, "strip", z.ZodTypeAny, {
+    Name: string;
+    CampaignID: string;
+    Subject: string;
+    FromName: string;
+    FromEmail: string;
+    CampaignStatus: string;
+    PreviewURL?: string | undefined;
+    ScheduledDate?: string | undefined;
+    SentDate?: string | undefined;
+    ReplyTo?: string | undefined;
+    WebVersionURL?: string | undefined;
+    Lists?: unknown[] | undefined;
+    Segments?: unknown[] | undefined;
+}, {
+    Name: string;
+    CampaignID: string;
+    Subject: string;
+    FromName: string;
+    FromEmail: string;
+    CampaignStatus: string;
+    PreviewURL?: string | undefined;
+    ScheduledDate?: string | undefined;
+    SentDate?: string | undefined;
+    ReplyTo?: string | undefined;
+    WebVersionURL?: string | undefined;
+    Lists?: unknown[] | undefined;
+    Segments?: unknown[] | undefined;
 }>;
 /**
  * Recipients array validation (1-15 recipients)
  */
 export declare const RecipientsSchema: z.ZodArray<z.ZodString, "many">;
+/**
+ * Campaign preview input schema
+ */
+export declare const SendCampaignPreviewInputSchema: z.ZodObject<{
+    campaignId: z.ZodString;
+    recipients: z.ZodArray<z.ZodString, "many">;
+}, "strip", z.ZodTypeAny, {
+    campaignId: string;
+    recipients: string[];
+}, {
+    campaignId: string;
+    recipients: string[];
+}>;
+/**
+ * Update campaign input schema
+ */
+export declare const UpdateCampaignInputSchema: z.ZodObject<{
+    name: z.ZodOptional<z.ZodString>;
+    subject: z.ZodOptional<z.ZodString>;
+    fromName: z.ZodOptional<z.ZodString>;
+    fromEmail: z.ZodOptional<z.ZodString>;
+    replyTo: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    name?: string | undefined;
+    subject?: string | undefined;
+    fromName?: string | undefined;
+    fromEmail?: string | undefined;
+    replyTo?: string | undefined;
+}, {
+    name?: string | undefined;
+    subject?: string | undefined;
+    fromName?: string | undefined;
+    fromEmail?: string | undefined;
+    replyTo?: string | undefined;
+}>;
 /**
  * Campaign preview input schema
  */
@@ -257,12 +350,15 @@ export declare const PreviewCampaignInputSchema: z.ZodObject<{
 export declare const PreviewCampaignOutputSchema: z.ZodObject<{
     success: z.ZodBoolean;
     message: z.ZodString;
+    previewRecipients: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
     success: boolean;
     message: string;
+    previewRecipients?: string[] | undefined;
 }, {
     success: boolean;
     message: string;
+    previewRecipients?: string[] | undefined;
 }>;
 /**
  * Send date validation schema
@@ -291,14 +387,17 @@ export declare const SendCampaignOutputSchema: z.ZodObject<{
     success: z.ZodBoolean;
     scheduledDate: z.ZodOptional<z.ZodString>;
     message: z.ZodString;
+    ConfirmationEmail: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     success: boolean;
     message: string;
     scheduledDate?: string | undefined;
+    ConfirmationEmail?: string | undefined;
 }, {
     success: boolean;
     message: string;
     scheduledDate?: string | undefined;
+    ConfirmationEmail?: string | undefined;
 }>;
 /**
  * Campaign unschedule input schema
@@ -638,6 +737,9 @@ export declare const CampaignSummaryOutputSchema: z.ZodObject<{
     webVersionURL: z.ZodString;
     worldviewURL: z.ZodString;
     spamComplaints: z.ZodNumber;
+    Recipients: z.ZodNumber;
+    TotalOpened: z.ZodNumber;
+    Clicks: z.ZodNumber;
 }, "strip", z.ZodTypeAny, {
     recipients: number;
     clicks: number;
@@ -651,6 +753,9 @@ export declare const CampaignSummaryOutputSchema: z.ZodObject<{
     webVersionURL: string;
     worldviewURL: string;
     spamComplaints: number;
+    Recipients: number;
+    TotalOpened: number;
+    Clicks: number;
 }, {
     recipients: number;
     clicks: number;
@@ -664,10 +769,14 @@ export declare const CampaignSummaryOutputSchema: z.ZodObject<{
     webVersionURL: string;
     worldviewURL: string;
     spamComplaints: number;
+    Recipients: number;
+    TotalOpened: number;
+    Clicks: number;
 }>;
 export type CreateCampaignDraftInput = z.infer<typeof CreateCampaignDraftInputSchema>;
 export type CreateCampaignFromTemplateInput = z.infer<typeof CreateCampaignFromTemplateInputSchema>;
 export type CreateCampaignOutput = z.infer<typeof CreateCampaignOutputSchema>;
+export type CampaignDetailsOutput = z.infer<typeof CampaignDetailsOutputSchema>;
 export type PreviewCampaignInput = z.infer<typeof PreviewCampaignInputSchema>;
 export type PreviewCampaignOutput = z.infer<typeof PreviewCampaignOutputSchema>;
 export type SendCampaignInput = z.infer<typeof SendCampaignInputSchema>;

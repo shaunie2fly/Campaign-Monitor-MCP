@@ -202,7 +202,7 @@ export declare class ChildLogger {
         duration?: number;
         success?: boolean;
     }): void;
-    get correlationId(): string;
+    getId(): string;
 }
 /**
  * Create singleton logger instance
